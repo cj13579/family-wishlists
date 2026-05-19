@@ -6,6 +6,11 @@ on:
     paths-ignore:
       - 'package.json'
       - 'README.md'
+      - 'tsconfig.json'
+      - 'docs/'
+      - '.github/' 
+      - '.vscode/'
+      - '.gitignore'
 
 jobs:
   version-app:
