@@ -16,7 +16,7 @@ const config = {
       : process.env.TRUST_PROXY || 'loopback',
   bulmaswatch: (process.env.BULMASWATCH || 'default').toLowerCase(),
   pfp: process.env.PFP !== 'false',
-  language: process.env.LANGUAGE?.toLowerCase() || 'en-us',
+  language:   process.env.LANGUAGE?.toLowerCase().replace('_', '-') || 'en-us',
   guestPassword: process.env.GUEST_PASSWORD,
   customHtml: {
     wishlists: process.env.CUSTOM_HTML_WISHLISTS,
