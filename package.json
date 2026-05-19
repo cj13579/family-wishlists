@@ -1,7 +1,7 @@
 {
-  "name": "christmas-community",
+  "name": "family-wishlists",
   "version": "1.41.0",
-  "description": "Christmas lists for communities",
+  "description": "Wishlists for families, friends, and colleagues.",
   "type": "module",
   "main": "built/index.js",
   "scripts": {
