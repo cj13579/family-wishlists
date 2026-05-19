@@ -12,9 +12,7 @@ jobs:
   run-linters:
     name: Run linters
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
+    permissions: write-all
 
     steps:
       - name: Check out Git repository
