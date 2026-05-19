@@ -14,12 +14,13 @@ on:
 
 jobs:
   version-app:
+    permissions:
+      contents: write
+      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GH_TOKEN_ACTION }}
 
       - name: Bump version and push tag
         id: changelog
