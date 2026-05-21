@@ -20,7 +20,7 @@ docker run --detach --name family-wishlists -p 8080:80 --restart always cjb13579
 ---
 version: '3'
 services:
-  christmas-community:
+  family-wishlists:
     image: cjb13579/family-wishlists
     volumes:
       - ./data:/data
@@ -54,7 +54,7 @@ To replace the default snowman profile pictures, replace the files in `static/im
 
 ## Product Data
 
-Family Wishlistsgets data about products automatically with [Wingysam/get-product-data](https://github.com/Wingysam/get-product-data). Please submit pull requests for new sites or fixes for changes to existing sites!
+Family Wishlistsgets data about products automatically with [cj13579/get-product-data](https://github.com/cj13579/get-product-data). Please submit pull requests for new sites or fixes for changes to existing sites!
 
 ## Configuration Reference
 
@@ -68,7 +68,7 @@ Family Wishlistsgets data about products automatically with [Wingysam/get-produc
 | `PROXY_SERVER`                 | Proxy server used for item data requests. Leave empty to disable.                          | *(empty / disabled)*                        |
 | `SECRET`                       | Secret string used to sign session cookies. Auto-generated if omitted.                     | *(auto-generated)*                          |
 | `SESSION_MAX_AGE`              | How long a user stays logged in, in milliseconds.                                          | `604800000`                                 |
-| `SITE_TITLE`                   | Site title shown in the browser title and navigation bar.                                  | `Christmas Community`                       |
+| `SITE_TITLE`                   | Site title shown in the browser title and navigation bar.                                  | `Family Wishlists`                       |
 | `SHORT_TITLE`                  | Short site title used when shared to a home screen.                                        | `Christmas`                                 |
 | `ROOT_URL`                     | Root URL for forms, CSS, and some JS assets. Useful behind proxies or SSO setups.          | `/`                                         |
 | `TRUST_PROXY`                  | Defines trusted `X-Forwarded-For` proxy sources.                                           | `loopback`                                  |

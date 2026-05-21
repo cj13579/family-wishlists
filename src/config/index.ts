@@ -7,7 +7,7 @@ const config = {
   proxyServer: process.env.PROXY_SERVER || undefined,
   secret: process.env.SECRET || (await import('./secret/index.js')).default,
   sessionMaxAge: Number(process.env.SESSION_MAX_AGE) || 1000 * 60 * 60 * 24 * 7,
-  siteTitle: process.env.SITE_TITLE || 'Christmas Community',
+  siteTitle: process.env.SITE_TITLE || 'Family Wishlists',
   shortTitle: process.env.SHORT_TITLE || 'Christmas',
   wishlist: (await import('./wishlist/index.js')).default,
   trustProxy:
@@ -72,7 +72,7 @@ try {
   // Abusing the URL constructor to prevent the following code from erroring if we have a non-URL.
   new URL(config.dbPrefix)
   console.error(
-    'Error: Christmas Community no longer supports external CouchDB instances. DB_PREFIX must be a local path.',
+    'Error: Family Wishlists no longer supports external CouchDB instances. DB_PREFIX must be a local path.',
   )
   process.exit(1)
 } catch {

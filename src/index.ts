@@ -37,7 +37,7 @@ const app = express()
 app.set('base', config.base)
 app.set('trust proxy', config.trustProxy)
 
-// https://github.com/Wingysam/Christmas-Community/issues/17#issuecomment-1824863081
+// https://github.com/cj13579/family-wishlists/issues/17#issuecomment-1824863081
 app.use((req, res, next) => {
   if (
     !req.session?.passport ||

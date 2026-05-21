@@ -176,10 +176,10 @@ export const strings = {
   SETUP_USERNAME: 'Имя пользователя',
   SUPPORTED_SITES_HEADER: 'Поддерживаемые сайты',
   SUPPORTED_SITES_TEXT:
-    'Отсутствует или не работает сайт? Откройте запрос <a href="https://github.com/Wingysam/get-product-data/issues/new">здесь</a>! :)',
+    'Отсутствует или не работает сайт? Откройте запрос <a href="https://github.com/cj13579/get-product-data/issues/new">здесь</a>! :)',
   UPDATE_NOTICE: (current, latest) => `
     <span class="has-text-danger is-size-4 has-text-weight-bold">
-      Christmas Community устарело. Возможно, появились новые функции или исправления ошибок. Рассмотрите возможность обновления! :)
+      Family Wishlists устарело. Возможно, появились новые функции или исправления ошибок. Рассмотрите возможность обновления! :)
     </span>
     <br>
     <span>(вы можете отключить это сообщение с помощью <code>UPDATE_CHECK=false</code>)</span>

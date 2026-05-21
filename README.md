@@ -2,7 +2,7 @@
 
 The purpose of family wishlists is to provide an application for family, friends, and colleagues to share things that they want with each other.
 
-This is a continuation of the fantastic project [Christmas-Community](https://github.com/Wingysam/Christmas-Community) by [@wingysam](https://samwing.dev/) but which has suffered from a lack of love for while now.
+This is a continuation of the fantastic project [family-wishlists](https://github.com/cj13579/family-wishlists) by [@cj13579](https://samwing.dev/) but which has suffered from a lack of love for while now.
 
 ## Screenshots
 

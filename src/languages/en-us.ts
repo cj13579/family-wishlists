@@ -185,10 +185,10 @@ export const strings = {
   SETUP_USERNAME: 'Username',
   SUPPORTED_SITES_HEADER: 'Supported Sites',
   SUPPORTED_SITES_TEXT:
-    'Is a site missing or broken? Open an issue <a href="https://github.com/Wingysam/get-product-data/issues/new">here</a>! :)',
+    'Is a site missing or broken? Open an issue <a href="https://github.com/cj13579/get-product-data/issues/new">here</a>! :)',
   UPDATE_NOTICE: (current, latest) => `
     <span class="has-text-danger is-size-4 has-text-weight-bold">
-      Christmas Community is out of date. There may be new features or bug fixes. Consider updating! :)
+      Family Wishlists is out of date. There may be new features or bug fixes. Consider updating! :)
     </span>
     <br>
     <span>(you can turn this off with <code>UPDATE_CHECK=false</code>)</span>
