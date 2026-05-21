@@ -2,9 +2,9 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ include "christmas-community.fullname" . }}-pvc
+  name: {{ include "family-wishlists.fullname" . }}-pvc
   labels:
-    {{- include "christmas-community.labels" . | nindent 4 }}
+    {{- include "family-wishlists.labels" . | nindent 4 }}
 spec:
   accessModes:
     - ReadWriteOnce
@@ -13,5 +13,5 @@ spec:
       storage: 2Gi
   storageClassName: local-path
   volumeMode: Filesystem
-  volumeName: {{ include "christmas-community.fullname" . }}-pv
+  volumeName: {{ include "family-wishlists.fullname" . }}-pv
 {{- end }}

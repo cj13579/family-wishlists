@@ -1,8 +1,8 @@
 version: '2.1'
 
 services:
-  christmas-community:
-    image: christmas-community
+  family-wishlists:
+    image: family-wishlists
     build: .
     environment:
       NODE_ENV: production

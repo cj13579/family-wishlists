@@ -1,4 +1,4 @@
-# christmas-community
+# family-wishlists
 
 ![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.30.1](https://img.shields.io/badge/AppVersion-1.30.1-informational?style=flat-square)
 
@@ -7,7 +7,7 @@ A Helm chart for Kubernetes
 ## Install
 ```
 helm repo add <helm repo name> <helm repo url>
-helm install christmas-community <helm repo>/christmas-community
+helm install family-wishlists <helm repo>/family-wishlists
 ```
 
 
@@ -30,13 +30,13 @@ helm install christmas-community <helm repo>/christmas-community
 | env.SESSION_MAX_AGE | int | `604800000` | `How long a user is logged in (milliseconds). Defaults to one week.` |
 | env.SHORT_TITLE | string | `"Christmas"` | `Used when shared to home screen` |
 | env.SINGLE_LIST | bool | `false` | `Set to true to not allow users to have their own lists. You may want this for a birthday or wedding.` |
-| env.SITE_TITLE | string | `"Christmas Community"` | `The name of the site in the <title> and navigation bar` |
+| env.SITE_TITLE | string | `"Family Wishlists"` | `The name of the site in the <title> and navigation bar` |
 | env.TABLE | bool | `true` | `Defaults to true. Set to false for legacy cards view.` |
 | env.TRUST_PROXY | string | `"loopback"` | `Where to trust the X-Forwarded-For header from. Defaults to "loopback". Useful for proxying to docker.` |
 | env.UPDATE_CHECK | bool | `true` | `Set to false to disable update notices` |
 | fullnameOverride | string | `""` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
-| image.repository | string | `"wingysam/christmas-community"` |  |
+| image.repository | string | `"cj13579/family-wishlists"` |  |
 | image.tag | string | `"1.30.1"` |  |
 | imagePullSecrets | list | `[]` |  |
 | ingress.annotations | object | `{}` |  |
