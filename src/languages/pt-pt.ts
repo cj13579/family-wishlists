@@ -177,10 +177,10 @@ export const strings = {
   SETUP_USERNAME: 'Utilizador',
   SUPPORTED_SITES_HEADER: 'Sites suportados',
   SUPPORTED_SITES_TEXT:
-    'Algum site em falta ou com erros? Utilize o seguinte link para reportar <a href="https://github.com/Wingysam/get-product-data/issues/new">here</a>! :)',
+    'Algum site em falta ou com erros? Utilize o seguinte link para reportar <a href="https://github.com/cj13579/get-product-data/issues/new">here</a>! :)',
   UPDATE_NOTICE: (current, latest) => `
     <span class="has-text-danger is-size-4 has-text-weight-bold">
-      Christmas Community está desactualizado. Poderão existir novas funções ou correcções de erros. Por favor actualize! :)
+      Family Wishlists está desactualizado. Poderão existir novas funções ou correcções de erros. Por favor actualize! :)
     </span>
     <br>
     <span>(pode desactivar este aviso com <code>UPDATE_CHECK=false</code>)</span>

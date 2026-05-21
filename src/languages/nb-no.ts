@@ -147,10 +147,10 @@ export const strings = {
   SETUP_USERNAME: 'Brukernavn',
   SUPPORTED_SITES_HEADER: 'Støttede nettsteder',
   SUPPORTED_SITES_TEXT:
-    'Mangler en nettsted, eller har problemer? Skriv en feilrapport <a href="https://gitlab.com/wingysam/get-product-name/-/issues/new">her</a>! :)',
+    'Mangler en nettsted, eller har problemer? Skriv en feilrapport <a href="https://gitlab.com/cj13579/get-product-name/-/issues/new">her</a>! :)',
   UPDATE_NOTICE: (current, latest) => `
     <span class="has-text-danger is-size-4 has-text-weight-bold">
-      Christmas Community er utdatert. Det kan være nye funksjoner og feilrettinger. Vurder å oppdatere! :)
+      Family Wishlists er utdatert. Det kan være nye funksjoner og feilrettinger. Vurder å oppdatere! :)
     </span>
     <br>
     <span>(du kan deaktivere dette med <code>UPDATE_CHECK=false</code>)</span>

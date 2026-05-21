@@ -21,7 +21,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ vars.DOCKERHUB_USERNAME }}/christmas-community
+          images: ${{ vars.DOCKERHUB_USERNAME }}/family-wishlists
           context: git
           tags: |
             type=semver,pattern={{version}}

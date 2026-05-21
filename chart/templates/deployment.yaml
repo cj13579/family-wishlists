@@ -1,13 +1,13 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "christmas-community.fullname" . }}
+  name: {{ include "family-wishlists.fullname" . }}
   labels:
-    {{- include "christmas-community.labels" . | nindent 4 }}
+    {{- include "family-wishlists.labels" . | nindent 4 }}
 spec:
   selector:
     matchLabels:
-      {{- include "christmas-community.selectorLabels" . | nindent 6 }}
+      {{- include "family-wishlists.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -15,19 +15,19 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "christmas-community.selectorLabels" . | nindent 8 }}
+        {{- include "family-wishlists.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "christmas-community.serviceAccountName" . }}
+      serviceAccountName: {{ include "family-wishlists.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       volumes:
-        - name: {{ include "christmas-community.fullname" . }}-pv
+        - name: {{ include "family-wishlists.fullname" . }}-pv
           persistentVolumeClaim:
-            claimName: {{ include "christmas-community.fullname" . }}-pvc
+            claimName: {{ include "family-wishlists.fullname" . }}-pvc
       containers:
         - name: {{ .Chart.Name }}
           securityContext:
@@ -35,7 +35,7 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           volumeMounts:
-            - name: {{ include "christmas-community.fullname" . }}-pv
+            - name: {{ include "family-wishlists.fullname" . }}-pv
               mountPath: {{- toYaml .Values.persistence.mountPath | indent 8}}  
           {{- if .Values.env}}
           env:
