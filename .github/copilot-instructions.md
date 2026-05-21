@@ -26,17 +26,20 @@ The application uses TypeScript and JavaScript mixed throughout. The build outpu
 ### Key Components
 
 **Global Application Object (`_CC`)**
+
 - Defined in `src/CC.ts` and exposed globally as `_CC`
 - Contains shared state: config, language, databases, utilities
 - Includes: `_CC.config`, `_CC.lang`, `_CC.usersDb`, `_CC.wishlistManager`, `_CC.moment`, `_CC._` (lodash)
 - Used throughout routes and structures without explicit imports
 
 **Route Organization**
+
 - All routes in `src/routes/` organized by feature (each feature in its own subdirectory)
 - Main route setup in `src/routes/index.js` that mounts sub-routers
 - Features: setup, login, logout, profile, wishlist, api, admin settings, OIDC, etc.
 
 **Database**
+
 - PouchDB stores data locally in `config.dbPrefix` directory
 - `CC.usersDb` is the main database for user documents
 - Uses `express-pouchdb` for HTTP-based database access
@@ -44,22 +47,26 @@ The application uses TypeScript and JavaScript mixed throughout. The build outpu
 - Session store uses `session-pouchdb-store` for Express sessions
 
 **WishlistManager**
+
 - Located in `src/structures/WishlistManager.js`
 - Caches wishlist objects to avoid repeated database lookups
 - Provides `get(username)` method that returns Wishlist objects
 - Has `clearCache()` for invalidating all cached wishlists
 
 **Authentication**
+
 - Passport.js with local strategy (bcrypt password hashing) and OpenID Connect
 - Session management via express-session with PouchDB store
 - Middleware: `verifyAuth.js` for protected routes, `publicRoute.js` for public pages
 
 **Internationalization**
+
 - Language definitions in `src/languages/` (one file per locale: `en-us.ts`, `fr-fr.ts`, etc.)
 - `src/Language.ts` handles language resolution and string lookups
 - Used in templates and routes via the global language object
 
 **Static Files**
+
 - Served from `src/static/`
 - Includes CSS, JavaScript, images, Font Awesome libraries
 - ESLint configured to ignore `src/static/libraries/**`
@@ -79,17 +86,20 @@ The application uses TypeScript and JavaScript mixed throughout. The build outpu
 ## Code Conventions
 
 **Mixed TypeScript and JavaScript**
+
 - Use TypeScript (`.ts`) for new files when possible
 - Existing JavaScript (`.js`) files are left as-is for compatibility
 - Type checking via `@types/*` packages (node, pouchdb, lodash, etc.)
 - Config: `tsconfig.json` targets ES2022, module Node16
 
 **Global `_CC` Object**
+
 - Do not redeclare `_CC` in route files
 - Access shared state via `_CC.config`, `_CC.lang`, `_CC.usersDb`, etc.
 - `_CC` is declared in `src/global.d.ts` as a global type
 
 **ESLint Configuration**
+
 - TypeScript ESLint rules configured in `eslint.config.js`
 - Unused variable naming: prefix with `_` to avoid linting errors (e.g., `_req`, `_next`)
 - ESLint ignores `src/static/libraries/**` and `built/**`
@@ -97,11 +107,13 @@ The application uses TypeScript and JavaScript mixed throughout. The build outpu
 - Prettier formatting is part of the lint script
 
 **Route Pattern**
+
 - Each route feature exports a function that takes `({ db, config, ...})` parameters
 - Router setup happens in the exported function
 - Sub-routers mounted in `src/routes/index.js`
 
 **Database Access**
+
 - Use `CC.usersDb` for user/account operations
 - Use PouchDB queries (`.find()`, `.allDocs()`, etc.) for document lookups
 - Run migrations in `src/dbMigration.ts` for schema changes

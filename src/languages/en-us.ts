@@ -245,7 +245,7 @@ export const strings = {
   WISHLIST_URL_LABEL: `Item URL or Name (<a href="${_CC.config.base}supported-sites">Supported Sites</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: 'Item URL or Name is required',
-  WISHLIST_SUGGESTIONS_DISABLED : 'Suggestions are disabled.',
+  WISHLIST_SUGGESTIONS_DISABLED: 'Suggestions are disabled.',
   WISHLIST_ARCHIVE: 'Archive',
   WISHLIST_RESTORE: 'Restore',
   WISHLIST_ARCHIVED_ITEMS: 'Archived Items',

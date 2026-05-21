@@ -79,7 +79,8 @@ export const strings = {
   ADMIN_USER_EDIT_RESET_PASSWORD_LINK_REFRESH: 'Odśwież link do resetu hasła',
   ADMIN_USER_EDIT_USERNAME: 'Nazwa użytkownika',
   BACK_BUTTON: 'Wstecz',
-  CONFIRM_ACCOUNT_EXPIRED: 'Twój link potwierdzający wygasł. Poproś o nowy link.',
+  CONFIRM_ACCOUNT_EXPIRED:
+    'Twój link potwierdzający wygasł. Poproś o nowy link.',
   CONFIRM_ACCOUNT_HEADER_INVALID: `${_CC.config.siteTitle} | Nieprawidłowy link potwierdzający`,
   CONFIRM_ACCOUNT_HEADER_VALID: `${_CC.config.siteTitle} | Potwierdz konto`,
   CONFIRM_ACCOUNT_INVALID:
@@ -158,9 +159,10 @@ export const strings = {
   PROFILE_SWEATER_SIZE: 'Rozmiar Bluzy/Swetra',
   PROFILE_TITLE: (name) => `Ustawienia użytkownika - ${name}`,
   PROFILE_UPDATE_INFO_SUCCESS: 'Zaktualizowano udostępnione informacje',
-PROFILE_PFP_UPLOAD: 'Prześlij zdjęcie profilowe',
+  PROFILE_PFP_UPLOAD: 'Prześlij zdjęcie profilowe',
   PROFILE_PFP_UPLOAD_NO_FILE: 'Nie wybrano żadnego pliku',
-  PROFILE_PFP_UPLOAD_FILE_TYPE: 'Dopuszczalne są wyłącznie formaty .png, .jpg i .jpeg.',
+  PROFILE_PFP_UPLOAD_FILE_TYPE:
+    'Dopuszczalne są wyłącznie formaty .png, .jpg i .jpeg.',
   PROFILE_PFP_UPLOAD_FILE_SIZE: `Obraz przekracza maksymalny dozwolony rozmiar ${_CC.config.maxUploadPfpSize} MB`,
   PROFILE_PFP_UPLOAD_SUCCESS: 'Zdjęcie profilowe przesłane',
   PROFILE_PFP_UPLOAD_ERROR: 'Nie udało się przesłać zdjęcia profilowego',
@@ -203,10 +205,12 @@ PROFILE_PFP_UPLOAD: 'Prześlij zdjęcie profilowe',
   WISHLIST_ADDED_BY_GUEST: 'Użytkownik Gość',
   WISHLIST_ADDED_BY: 'Dodane przez',
   WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST: 'Dodano przedmiot do lisy życzeń',
-  WISHLIST_CONFLICT: 'Przedmioty są dodawane za szybko. Spróbuj ponownie później.',
+  WISHLIST_CONFLICT:
+    'Przedmioty są dodawane za szybko. Spróbuj ponownie później.',
   WISHLIST_DELETE: 'Usuń',
   WISHLIST_EDIT_ITEM: 'Edytuj przedmiot',
-  WISHLIST_FETCH_FAIL: 'Nie udało się pobrać listy życzeń -- czy taki użytkownik istnieje?',
+  WISHLIST_FETCH_FAIL:
+    'Nie udało się pobrać listy życzeń -- czy taki użytkownik istnieje?',
   WISHLIST_IMAGE: 'Zdjęcie',
   WISHLIST_ITEM_MISSING: 'Nie udało się znaleźć przedmiotu',
   WISHLIST_MOVE_DOWN: 'Przesuń w dół',
