@@ -5,6 +5,7 @@ on:
       - main
     paths-ignore:
       - 'package.json'
+      - 'package-lock.json'
       - 'README.md'
       - 'tsconfig.json'
       - 'docs/'
@@ -26,7 +27,7 @@ jobs:
         id: changelog
         uses: TriPSs/conventional-changelog-action@v6
         with:
-          github-token: '${{ secrets.GH_TOKEN_ACTION }}'
+          github-token: '${{ secrets.GITHUB_TOKEN }}'
           git-user-name: 'github-actions[bot]'
           git-user-email: 'github-actions[bot]@users.noreply.github.com'
           preset: 'conventionalcommits'
