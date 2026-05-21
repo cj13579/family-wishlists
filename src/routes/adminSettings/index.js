@@ -38,10 +38,10 @@ export default function ({ db, ensurePfp }) {
         .then((docs) => {
           res.render('adminSettings', {
             add_user_error: _CC.lang(
-              'ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY'
+              'ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY',
             ),
             title: _CC.lang('ADMIN_SETTINGS_HEADER'),
-            users: docs.rows
+            users: docs.rows,
           })
         })
         .catch((err) => {
@@ -50,7 +50,7 @@ export default function ({ db, ensurePfp }) {
     }
 
     const pledgeOnlyValue = req.body.newPledgeOnlyUser
-    const pledgeOnly =  pledgeOnlyValue === 'on'
+    const pledgeOnly = pledgeOnlyValue === 'on'
 
     await db.put({
       _id: username,
@@ -59,7 +59,7 @@ export default function ({ db, ensurePfp }) {
       pledgeOnly: pledgeOnly,
 
       signupToken: nanoid(SECRET_TOKEN_LENGTH),
-      expiry: new Date().getTime() + SECRET_TOKEN_LIFETIME
+      expiry: new Date().getTime() + SECRET_TOKEN_LIFETIME,
     })
 
     await ensurePfp(username)
@@ -160,22 +160,25 @@ export default function ({ db, ensurePfp }) {
     }
   })
 
-  router.post('/edit/pledgeOnly/:userToChange', verifyAuth(), async (req, res) => {
+  router.post(
+    '/edit/pledgeOnly/:userToChange',
+    verifyAuth(),
+    async (req, res) => {
+      const newPledgeValue = req.body.editPledgeOnlyUser
+      const newPledge = newPledgeValue === 'on'
 
-    const newPledgeValue = req.body.editPledgeOnlyUser
-    const newPledge = newPledgeValue === 'on'
-
-    const userDoc = await db.get(req.params.userToChange)
-    userDoc.pledgeOnly = newPledge
-    try {
-      await db.put(userDoc)
-      await _CC.wishlistManager.clearCache()
-      return res.redirect(`/admin-settings/edit/${req.params.userToChange}`)
-    } catch (error) {
-      req.flash('error', error.message)
-      return res.redirect(`/admin-settings/edit/${req.params.userToChange}`)
-    }
-  })
+      const userDoc = await db.get(req.params.userToChange)
+      userDoc.pledgeOnly = newPledge
+      try {
+        await db.put(userDoc)
+        await _CC.wishlistManager.clearCache()
+        return res.redirect(`/admin-settings/edit/${req.params.userToChange}`)
+      } catch (error) {
+        req.flash('error', error.message)
+        return res.redirect(`/admin-settings/edit/${req.params.userToChange}`)
+      }
+    },
+  )
 
   router.post(
     '/edit/impersonate/:userToEdit',

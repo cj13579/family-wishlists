@@ -16,7 +16,7 @@ const config = {
       : process.env.TRUST_PROXY || 'loopback',
   bulmaswatch: (process.env.BULMASWATCH || 'default').toLowerCase(),
   pfp: process.env.PFP !== 'false',
-  language:   process.env.LANGUAGE?.toLowerCase().replace('_', '-') || 'en-us',
+  language: process.env.LANGUAGE?.toLowerCase().replace('_', '-') || 'en-us',
   guestPassword: process.env.GUEST_PASSWORD,
   customHtml: {
     wishlists: process.env.CUSTOM_HTML_WISHLISTS,
@@ -41,10 +41,10 @@ const config = {
   rootUrl: appendSlash(process.env.ROOT_URL ?? process.env.ROOT_PATH ?? '/'),
   autoArchivePledges: process.env.AUTO_ARCHIVE_PLEDGES === 'true',
   base: '', // automatically set below
-  pledgeSuggest: (process.env.PLEDGE_SUGGEST === 'true'),
-  suggestionsEnabled: (process.env.SUGGESTIONS_ENABLED === 'true'),
+  pledgeSuggest: process.env.PLEDGE_SUGGEST === 'true',
+  suggestionsEnabled: process.env.SUGGESTIONS_ENABLED === 'true',
   oidcAutoCreateUser: process.env.OIDC_AUTO_CREATE_USER || false,
-  adminCanEditAllWishlists: process.env.ADMIN_CAN_EDIT_ALL_WISHLISTS|| false,
+  adminCanEditAllWishlists: process.env.ADMIN_CAN_EDIT_ALL_WISHLISTS || false,
 }
 
 if (config.guestPassword) config.wishlist.public = false
