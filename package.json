@@ -59,7 +59,7 @@
     "@types/node-fetch": "^3.0.2",
     "@types/pouchdb": "^6.4.2",
     "eslint": "^9.19.0",
-    "globals": "^15.14.0",
+    "globals": "^17.6.0",
     "node-jq": "^4.2.2",
     "nodemon": "^2.0.12",
     "prettier": "^3.4.2",
