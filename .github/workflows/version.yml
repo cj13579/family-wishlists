@@ -8,8 +8,8 @@ on:
       - 'README.md'
       - 'tsconfig.json'
       - 'docs/'
-      - '.github/' 
-      - '.vscode/'
+      - '.github/**'
+      - '.vscode/*'
       - '.gitignore'
 
 jobs:
