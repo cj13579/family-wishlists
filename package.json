@@ -1,7 +1,7 @@
 {
-  "name": "christmas-community",
-  "version": "1.40.3",
-  "description": "Christmas lists for communities",
+  "name": "family-wishlists",
+  "version": "1.41.0",
+  "description": "Wishlists for families, friends, and colleagues.",
   "type": "module",
   "main": "built/index.js",
   "scripts": {
@@ -10,14 +10,14 @@
     "dev": "nodemon --watch src -e ts,js,pug --exec 'npm run build && node built/index.js'",
     "postinstall": "node postinstall.cjs",
     "build": "tsc",
-    "release": "docker buildx build . --platform linux/amd64,linux/arm64 -t wingysam/christmas-community -t wingysam/christmas-community:$(./node_modules/node-jq/bin/jq -r .version < package.json) --push",
+    "release": "docker buildx build . --platform linux/amd64,linux/arm64 -t cjb13579/family-wishlists -t cjb13579/family-wishlists:$(./node_modules/node-jq/bin/jq -r .version < package.json) --push",
     "lint": "eslint src && prettier . --write"
   },
-  "author": "Wingysam <wingysam+git@gmail.com>",
+  "author": "Christopher Blake <cjb.blake+git@gmail.com>",
   "license": "AGPL-3.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/wingysam/Christmas-Community"
+    "url": "https://github.com/cj13579/family-wishlists"
   },
   "dependencies": {
     "bcrypt-nodejs": "^0.0.3",
@@ -29,7 +29,7 @@
     "cookie-parser": "^1.4.6",
     "dompurify": "^3.4.5",
     "dotenv": "^10.0.0",
-    "express": "4.17.1",
+    "express": "4.22.0",
     "express-fileupload": "^1.5.1",
     "express-pouchdb": "^4.2.0",
     "express-session": "^1.17.2",

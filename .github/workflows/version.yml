@@ -5,27 +5,29 @@ on:
       - main
     paths-ignore:
       - 'package.json'
+      - 'package-lock.json'
       - 'README.md'
       - 'tsconfig.json'
       - 'docs/'
-      - '.github/' 
-      - '.vscode/'
+      - '.github/**'
+      - '.vscode/*'
       - '.gitignore'
 
 jobs:
   version-app:
+    permissions:
+      contents: write
+      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GH_TOKEN_ACTION }}
 
       - name: Bump version and push tag
         id: changelog
         uses: TriPSs/conventional-changelog-action@v6
         with:
-          github-token: '${{ secrets.GH_TOKEN_ACTION }}'
+          github-token: '${{ secrets.GITHUB_TOKEN }}'
           git-user-name: 'github-actions[bot]'
           git-user-email: 'github-actions[bot]@users.noreply.github.com'
           preset: 'conventionalcommits'
