@@ -6,74 +6,30 @@ on:
   push:
     branches:
       - main
-    paths:
-      - '**.cjs'
-      - '**.css'
-      - '**.html'
-      - '**.js'
-      - '**.json'
-      - '**.jsx'
-      - '**.md'
-      - '**.mjs'
-      - '**.sass'
-      - '**.scss'
-      - '**.ts'
-      - '**.tsx'
-      - '**.vue'
-      - '**.yaml'
-      - '**.yml'
   pull_request:
     branches:
       - main
-    paths:
-      - '**.cjs'
-      - '**.css'
-      - '**.html'
-      - '**.js'
-      - '**.json'
-      - '**.jsx'
-      - '**.md'
-      - '**.mjs'
-      - '**.sass'
-      - '**.scss'
-      - '**.ts'
-      - '**.tsx'
-      - '**.vue'
-      - '**.yaml'
-      - '**.yml'
 
 jobs:
   run-linters:
     name: Run linters
     runs-on: ubuntu-latest
-    permissions:
-      checks: write
 
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v6
         with:
           node-version: 22
 
       # ESLint and Prettier must be in `package.json`
       - name: Install Node.js dependencies
-        run: npm install
+        run: npm ci
 
-      # If we are running for a push on the main repo, go ahead and auto-fix issues
-      - name: Lint and auto-format
-        uses: rkuykendall/lint-action@master
-        if: ${{ github.repository == 'cj13579/family-wishlists' && github.event_name == 'push' }}
+      - name: Run linters
+        uses: wearerequired/lint-action@v2
         with:
-          auto_fix: true
           eslint: true
           prettier: true
-
-      # Otherwise, just fail the job if there are linter or formatter issues
-      - name: Lint and check format
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_trigger' }}
-        run: |
-          npx eslint
-          npx prettier . --check
