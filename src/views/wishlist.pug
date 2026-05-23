@@ -267,6 +267,7 @@ block title
 block content
   script(type='data/user_id')= req.user._id
   script(type='data/wishlist_id')= wishlist.id
+  script(type='data/base_url')= _CC.config.base
   if wishlists.length > 1 || canEditWishlist
     .box
       if wishlists.length > 1
@@ -283,7 +284,7 @@ block content
       if canEditWishlist
         details
           summary= lang('WISHLIST_SETTINGS')
-          form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/settings`)
+          form#wishlist-settings-form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/settings`)
             .field
               label.label= lang('WISHLIST_NAME')
               .control
@@ -302,18 +303,61 @@ block content
             .field
               label.label= lang('WISHLIST_ALLOWED_USERS')
               .control
-                input.input(type='text', name='allowedUsers', value=(wishlist.allowedUsers || []).join(', '))
-            .field
+                input#allowed-users-input(type='hidden', name='allowedUsers', value=(wishlist.allowedUsers || []).join(', '))
+                input#allowed-users-display.input(
+                  type='text',
+                  readonly,
+                  value=(wishlist.allowedUsers || []).join(', '),
+                  placeholder=lang('WISHLIST_ALLOWED_USERS_EMPTY'),
+                  aria-label=lang('WISHLIST_ALLOWED_USERS_OPEN')
+                )
+              p.help= lang('WISHLIST_ALLOWED_USERS_HELP')
+              #allowed-users-modal.modal(
+                data-owner-user=wishlist.ownerUserId,
+                data-no-users-text=lang('WISHLIST_ALLOWED_USERS_NO_RESULTS')
+              )
+                .modal-background(data-allowed-users-close)
+                .modal-card
+                  header.modal-card-head
+                    p.modal-card-title= lang('WISHLIST_ALLOWED_USERS')
+                    button.delete(
+                      type='button',
+                      aria-label=lang('WISHLIST_ALLOWED_USERS_CLOSE'),
+                      data-allowed-users-close
+                    )
+                  section.modal-card-body
+                    .field
+                      label.label= lang('WISHLIST_ALLOWED_USERS_SELECTED')
+                      #allowed-users-tags.tags
+                    .field
+                      label.label(for='allowed-users-search')= lang('WISHLIST_ALLOWED_USERS_SEARCH')
+                      .control
+                        input#allowed-users-search.input(
+                          type='text',
+                          autocomplete='off',
+                          placeholder=lang('WISHLIST_ALLOWED_USERS_SEARCH_PLACEHOLDER'),
+                          aria-controls='allowed-users-results-content'
+                        )
+                      #allowed-users-results.dropdown.fullwidth
+                        .dropdown-menu(role='menu')
+                          #allowed-users-results-content.dropdown-content
+                  footer.modal-card-foot
+                    button#allowed-users-save.button.is-primary(type='submit')= lang('WISHLIST_ALLOWED_USERS_SAVE')
+                    button.button(type='button', data-allowed-users-close)= lang('WISHLIST_ALLOWED_USERS_CANCEL')
+          .field.is-grouped
+            .control
+              input.button.is-primary(type='submit', form='wishlist-settings-form', value=lang('WISHLIST_SAVE_SETTINGS'))
+            if wishlist.archivedAt
               .control
-                input.button.is-primary(type='submit', value=lang('WISHLIST_SAVE_SETTINGS'))
-          if wishlist.archivedAt
-            form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/restore-list`)
-              input.button.is-success(type='submit', value=lang('WISHLIST_RESTORE'))
-          else if !wishlist.isDefault
-            form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/archive-list`)
-              input.button.is-warning(type='submit', value=lang('WISHLIST_ARCHIVE'))
-            form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/delete-list`, onsubmit=`return confirm("${lang('WISHLIST_DELETE_LIST_CONFIRM')}")`)
-              input.button.is-danger(type='submit', value=lang('WISHLIST_DELETE'))
+                form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/restore-list`)
+                  input.button.is-success(type='submit', value=lang('WISHLIST_RESTORE'))
+            else if !wishlist.isDefault
+              .control
+                form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/archive-list`)
+                  input.button.is-warning(type='submit', value=lang('WISHLIST_ARCHIVE'))
+              .control
+                form(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/delete-list`, onsubmit=`return confirm("${lang('WISHLIST_DELETE_LIST_CONFIRM')}")`)
+                  input.button.is-danger(type='submit', value=lang('WISHLIST_DELETE'))
   table.table(style='width: fit-content;')
     tbody
         +sharedInfoProp('shoeSize', 'PROFILE_SHOE_SIZE')

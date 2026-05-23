@@ -1,6 +1,6 @@
 extends layout.pug
 
-mixin wishlistDetails(wishlist)
+mixin wishlistDetails(wishlist, hidePledgeState)
   .wishlist-dropdown-container.wishlist-dropdown-container-unloaded
     button.wishlist-dropdown-button.button.is-rounded
       span.icon.is-small
@@ -10,7 +10,7 @@ mixin wishlistDetails(wishlist)
       for item in wishlist.items
         if !item.archived
           li
-            if item.pledgedBy
+            if item.pledgedBy && !hidePledgeState
               strike= item.name
             else
               = item.name
@@ -108,10 +108,15 @@ block content
                           span= lang('WISHLIST_CREATE')
                 each wishlist in ownerWishlists
                   - const wishlistTotals = totals(wishlist)
+                  - const wishlistLabel = `${wishlist.name}${wishlist.visibility === 'private' ? ' 🔒' : ''}${wishlist.archivedAt ? ` (${lang('WISHLIST_ARCHIVED')})` : ''}`
+                  - const isOwnWishlist = wishlist.ownerUserId === req.user._id
                   a.is-block(href=`${_CC.config.base}wishlist/${wishlist.ownerUserId}/${wishlist.id}`)
-                    span= `${wishlist.name}${wishlist.visibility === 'private' ? ' 🔒' : ''}${wishlist.archivedAt ? ` (${lang('WISHLIST_ARCHIVED')})` : ''}: ${wishlistTotals.pledged}/${wishlistTotals.active}`
-                    progress.progress.is-info(value=wishlistTotals.pledged, max=wishlistTotals.active || 1)
-                  +wishlistDetails(wishlist)
+                    if isOwnWishlist
+                      span= lang('WISHLISTS_COUNTS_SELF', wishlistLabel, wishlistTotals.active)
+                    else
+                      span= lang('WISHLISTS_COUNTS', wishlistLabel, wishlistTotals.pledged, wishlistTotals.active)
+                      progress.progress.is-info(value=wishlistTotals.pledged, max=wishlistTotals.active || 1)
+                  +wishlistDetails(wishlist, isOwnWishlist)
   script.
     document.querySelectorAll('.wishlist-dropdown-button')
       .forEach(button => {

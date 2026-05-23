@@ -47,7 +47,7 @@ export default ({ db, config }) => {
     },
   )
 
-  router.use('/api', Api())
+  router.use('/api', Api({ db }))
 
   router.use(
     '/setup',

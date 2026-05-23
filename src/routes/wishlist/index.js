@@ -15,10 +15,13 @@ const totals = (wishlist) => {
   let active = 0
   let archived = 0
   wishlist.items.forEach((wishItem) => {
+    if (wishItem.archived) {
+      archived += 1
+      return
+    }
+    active += 1
     if (wishItem.pledgedBy) pledged += 1
     else unpledged += 1
-    if (wishItem.archived) archived += 1
-    else active += 1
   })
   return { unpledged, pledged, active, archived }
 }

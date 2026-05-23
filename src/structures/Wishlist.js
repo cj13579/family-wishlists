@@ -225,13 +225,34 @@ export class Wishlist {
     this.doc.name = _CC.wishlistManager.validateName(name)
     this.doc.description = description ?? ''
     this.doc.visibility = visibility === 'private' ? 'private' : 'public'
-    this.doc.allowedUsers = allowedUsers
-      ? allowedUsers
-          .split(',')
-          .map((user) => user.trim())
-          .filter(Boolean)
-      : []
+    this.doc.allowedUsers = await this.normalizeAllowedUsers(allowedUsers)
     await this.save()
+  }
+
+  async normalizeAllowedUsers(allowedUsers) {
+    const usernames = `${allowedUsers ?? ''}`
+      .split(',')
+      .map((user) => user.trim())
+      .filter(Boolean)
+      .filter((user) => user !== this.username)
+
+    const uniqueUsernames = [...new Set(usernames)]
+    if (uniqueUsernames.length === 0) return []
+
+    const rows = (
+      await _CC.usersDb.allDocs({ include_docs: true, keys: uniqueUsernames })
+    ).rows
+    const validUsers = new Set(
+      rows
+        .filter((row) => row.doc)
+        .map((row) => row.doc)
+        .filter(
+          (doc) => doc.type !== 'wishlist' && !doc._id?.startsWith('_design/'),
+        )
+        .map((doc) => doc._id),
+    )
+
+    return uniqueUsernames.filter((user) => validUsers.has(user))
   }
 
   async archiveWishlist() {
