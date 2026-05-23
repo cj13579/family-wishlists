@@ -18,9 +18,16 @@ export default function ({ db, ensurePfp }) {
     if (!req.user.admin) return res.redirect('/')
     db.allDocs({ include_docs: true })
       .then((docs) => {
+        const wishlistCounts = {}
+        for (const row of docs.rows) {
+          if (row.doc.type !== 'wishlist') continue
+          wishlistCounts[row.doc.ownerUserId] ??= 0
+          wishlistCounts[row.doc.ownerUserId] += row.doc.items.length
+        }
         res.render('adminSettings', {
           title: _CC.lang('ADMIN_SETTINGS_HEADER'),
-          users: docs.rows,
+          users: docs.rows.filter((row) => isUserDoc(row.doc)),
+          wishlistCounts,
         })
       })
       .catch((err) => {
@@ -41,7 +48,8 @@ export default function ({ db, ensurePfp }) {
               'ADMIN_SETTINGS_USERS_ADD_ERROR_USERNAME_EMPTY',
             ),
             title: _CC.lang('ADMIN_SETTINGS_HEADER'),
-            users: docs.rows,
+            users: docs.rows.filter((row) => isUserDoc(row.doc)),
+            wishlistCounts: {},
           })
         })
         .catch((err) => {
@@ -63,6 +71,7 @@ export default function ({ db, ensurePfp }) {
     })
 
     await ensurePfp(username)
+    await _CC.wishlistManager.create({ ownerUserId: username, name: 'Wishlist' })
     res.redirect(`/admin-settings/edit/${req.body.newUserUsername.trim()}`)
   })
 
@@ -132,17 +141,27 @@ export default function ({ db, ensurePfp }) {
     try {
       await db.put(userDoc)
       try {
-        const usersBulk = []
-        const users = (await db.allDocs({ include_docs: true })).rows
-        for (const { doc: user } of users) {
-          for (const item of user.wishlist) {
+        const docsBulk = []
+        const docs = (await db.allDocs({ include_docs: true })).rows
+        for (const { doc } of docs) {
+          if (doc.type === 'wishlist') {
+            if (doc.ownerUserId === oldName) doc.ownerUserId = newName
+            for (const item of doc.items) {
+              if (item.pledgedBy === oldName) item.pledgedBy = newName
+              if (item.addedBy === oldName) item.addedBy = newName
+            }
+            docsBulk.push(doc)
+            continue
+          }
+          if (!isUserDoc(doc)) continue
+          for (const item of doc.wishlist ?? []) {
             if (item.pledgedBy === oldName) item.pledgedBy = newName
             if (item.addedBy === oldName) item.addedBy = newName
           }
-          usersBulk.push(user)
+          docsBulk.push(doc)
         }
 
-        await db.bulkDocs(usersBulk)
+        await db.bulkDocs(docsBulk)
         await db.remove(await db.get(oldName))
 
         await _CC.wishlistManager.clearCache()
@@ -185,7 +204,8 @@ export default function ({ db, ensurePfp }) {
     verifyAuth(),
     async (req, res) => {
       if (!req.user.admin) return res.redirect('/')
-      req.login({ _id: req.params.userToEdit }, (err) => {
+      const user = await db.get(req.params.userToEdit)
+      req.login(user, (err) => {
         if (err) {
           req.flash('error', err.message)
           return res.redirect(`/admin-settings/edit/${req.params.userToEdit}`)
@@ -197,7 +217,7 @@ export default function ({ db, ensurePfp }) {
             req.params.userToEdit,
           ),
         )
-        res.redirect('/')
+        res.redirect('/wishlist')
       })
     },
   )
@@ -277,19 +297,30 @@ export default function ({ db, ensurePfp }) {
         )
         return res.redirect('/admin-settings')
       }
-      await db.remove(userToRemove)
-
-      const { rows } = await db.allDocs()
-      for (const row of rows) {
-        const wishlist = await _CC.wishlistManager.get(row.id)
-        for (const item of wishlist.items) {
-          if (item.addedBy === userToRemove._id) {
-            await wishlist.remove(item.id)
-          } else if (item.pledgedBy === userToRemove._id) {
-            await wishlist.unpledge(item.id)
+      const { rows } = await db.allDocs({ include_docs: true })
+      const writes = []
+      for (const { doc } of rows) {
+        if (doc.type !== 'wishlist') continue
+        if (doc.ownerUserId === userToRemove._id) {
+          doc._deleted = true
+          writes.push(doc)
+          continue
+        }
+        let changed = false
+        const originalLength = doc.items.length
+        doc.items = doc.items.filter((item) => item.addedBy !== userToRemove._id)
+        if (doc.items.length !== originalLength) changed = true
+        for (const item of doc.items) {
+          if (item.pledgedBy === userToRemove._id) {
+            item.pledgedBy = undefined
+            changed = true
           }
         }
+        if (changed) writes.push(doc)
       }
+      if (writes.length > 0) await db.bulkDocs(writes)
+      await db.remove(userToRemove)
+      await _CC.wishlistManager.clearCache()
 
       req.flash(
         'success',
@@ -313,13 +344,18 @@ export default function ({ db, ensurePfp }) {
   router.post('/clear-wishlists', verifyAuth(), async (req, res) => {
     if (!req.user.admin) return res.redirect('/')
 
-    const usersBulk = []
-    const { rows: users } = await db.allDocs({ include_docs: true })
-    for (const { doc: user } of users) {
-      user.wishlist = []
-      usersBulk.push(user)
+    const docsBulk = []
+    const { rows } = await db.allDocs({ include_docs: true })
+    for (const { doc } of rows) {
+      if (doc.type === 'wishlist') {
+        doc.items = []
+        docsBulk.push(doc)
+      } else if (isUserDoc(doc)) {
+        doc.wishlist = []
+        docsBulk.push(doc)
+      }
     }
-    await db.bulkDocs(usersBulk)
+    await db.bulkDocs(docsBulk)
 
     await _CC.wishlistManager.clearCache()
 
@@ -328,4 +364,8 @@ export default function ({ db, ensurePfp }) {
   })
 
   return router
+}
+
+function isUserDoc(doc) {
+  return doc.type !== 'wishlist' && !doc._id?.startsWith('_design/')
 }

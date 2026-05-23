@@ -1,7 +1,7 @@
 import createDOMPurify from 'dompurify'
 import express from 'express'
 import { JSDOM } from 'jsdom'
-import { marked }  from 'marked'
+import { marked } from 'marked'
 
 import publicRoute from '../../middlewares/publicRoute.js'
 import verifyAuth from '../../middlewares/verifyAuth.js'
@@ -14,7 +14,7 @@ const totals = (wishlist) => {
   let pledged = 0
   let active = 0
   let archived = 0
-  wishlist.forEach((wishItem) => {
+  wishlist.items.forEach((wishItem) => {
     if (wishItem.pledgedBy) pledged += 1
     else unpledged += 1
     if (wishItem.archived) archived += 1
@@ -25,73 +25,154 @@ const totals = (wishlist) => {
 
 export default function (db) {
   const router = express.Router()
-
   const wishlistManager = _CC.wishlistManager
 
-  router.get('/', publicRoute(), async (_req, res) => {
-    const docs = await db.allDocs({ include_docs: true })
-    if (global._CC.config.wishlist.singleList) {
-      for (const row of docs.rows) {
-        if (row.doc.admin) return res.redirect(`/wishlist/${row.doc._id}`)
+  const wishlistUrl = (wishlist) =>
+    `/wishlist/${wishlist.ownerUserId}/${wishlist.id}`
+
+  async function getUserRows() {
+    return (await db.allDocs({ include_docs: true })).rows.filter(
+      (row) => row.doc.type !== 'wishlist' && !row.doc._id?.startsWith('_design/'),
+    )
+  }
+
+  async function redirectIfSingleUserMode(_req, res) {
+    if (!global._CC.config.wishlist.singleList) return false
+    const docs = await getUserRows()
+    for (const row of docs) {
+      if (row.doc.admin) {
+        const defaultWishlistId = await wishlistManager.getDefaultWishlistId(
+          row.doc._id,
+        )
+        res.redirect(`/wishlist/${row.doc._id}/${defaultWishlistId}`)
+        return true
       }
     }
-    console.log(docs)
-    res.render('wishlists', {
-      title: _CC.lang('WISHLISTS_TITLE'),
-      users: docs.rows,
-      totals,
-    })
-  })
+    return false
+  }
 
-  async function redirectIfSingleUserMode(req, res, next) {
-    const dbUser = await db.get(req.params.user)
-    if (_CC.config.wishlist.singleList) {
-      if (!dbUser.admin) {
-        const docs = await db.allDocs({ include_docs: true })
-        for (const row of docs.rows) {
-          if (row.doc.admin) return res.redirect(`/wishlist/${row.doc._id}`)
-        }
+  async function loadWishlist(req, res, next) {
+    try {
+      req.wishlist = await wishlistManager.get(
+        req.params.user,
+        req.params.wishlistId,
+      )
+      if (!wishlistManager.canViewDoc(req.wishlist.doc, req.user)) {
+        throw new Error(_CC.lang('WISHLIST_FETCH_FAIL'))
       }
+      next()
+    } catch (error) {
+      req.flash('error', `${error}`)
+      res.redirect('/wishlist')
+    }
+  }
+
+  function requireWishlistEdit(req, res, next) {
+    if (!wishlistManager.canEditDoc(req.wishlist.doc, req.user)) {
+      req.flash('error', _CC.lang('WISHLIST_EDIT_GUARD'))
+      return res.redirect(wishlistUrl(req.wishlist.doc))
     }
     next()
   }
 
-  router.get(
-    '/:user',
-    publicRoute(),
-    redirectIfSingleUserMode,
-    async (req, res) => {
-      try {
-        const wishlist = await wishlistManager.get(req.params.user)
-        await wishlist.fetch()
-        const items = await wishlist.itemsVisibleToUser(req.user._id)
+  router.get('/', publicRoute(), async (req, res) => {
+    if (await redirectIfSingleUserMode(req, res)) return
 
-        const compiledNotes = {}
-        if (_CC.config.wishlist.note.markdown) {
-          for (const item of items) {
-            compiledNotes[item.id] = DOMPurify.sanitize(marked(item.note))
-          }
-        }
+    const users = await getUserRows()
+    const visibleWishlists = await wishlistManager.listVisible(req.user)
+    const wishlistsByOwner = new Map()
+    for (const wishlist of visibleWishlists) {
+      const ownerWishlists = wishlistsByOwner.get(wishlist.ownerUserId) ?? []
+      ownerWishlists.push(wishlist)
+      wishlistsByOwner.set(wishlist.ownerUserId, ownerWishlists)
+    }
 
-        res.render('wishlist', {
-          title: _CC.lang('WISHLIST_TITLE', wishlist.username),
-          name: wishlist.username,
-          items,
-          compiledNotes,
-          sharedInfo: wishlist.doc?.info ?? {},
-        })
-      } catch (error) {
-        req.flash('error', error)
-        return res.redirect('/wishlist')
+    res.render('wishlists', {
+      title: _CC.lang('WISHLISTS_TITLE'),
+      users,
+      wishlistsByOwner,
+      totals,
+      canCreateWishlist:
+        req.user._id !== '_CCUNKNOWN' && !req.user.pledgeOnly,
+    })
+  })
+
+  router.post('/:user/create', verifyAuth(), async (req, res) => {
+    try {
+      if (req.user._id !== req.params.user) {
+        throw new Error(_CC.lang('WISHLIST_CREATE_GUARD'))
       }
+      const wishlist = await wishlistManager.create({
+        ownerUserId: req.user._id,
+        name: req.body.name,
+        description: req.body.description,
+        visibility: req.body.visibility,
+      })
+      req.flash('success', _CC.lang('WISHLIST_CREATED'))
+      return res.redirect(wishlistUrl(wishlist.doc))
+    } catch (error) {
+      req.flash('error', `${error}`)
+      return res.redirect('/wishlist')
+    }
+  })
+
+  router.get('/:user', publicRoute(), async (req, res) => {
+    try {
+      if (await redirectIfSingleUserMode(req, res)) return
+      const defaultWishlistId = await wishlistManager.getDefaultWishlistId(
+        req.params.user,
+      )
+      const wishlist = await wishlistManager.get(req.params.user, defaultWishlistId)
+      if (!wishlistManager.canViewDoc(wishlist.doc, req.user)) {
+        throw new Error(_CC.lang('WISHLIST_FETCH_FAIL'))
+      }
+      res.redirect(wishlistUrl(wishlist.doc))
+    } catch (error) {
+      req.flash('error', `${error}`)
+      res.redirect('/wishlist')
+    }
+  })
+
+  router.get(
+    '/:user/:wishlistId',
+    publicRoute(),
+    loadWishlist,
+    async (req, res) => {
+      const wishlist = req.wishlist
+      const items = await wishlist.itemsVisibleToUser(req.user._id)
+      const ownerWishlists = await wishlistManager.listForOwner(req.params.user, {
+        viewer: req.user,
+        includeArchived: wishlistManager.canEditDoc(wishlist.doc, req.user),
+      })
+
+      const compiledNotes = {}
+      if (_CC.config.wishlist.note.markdown) {
+        for (const item of items) {
+          compiledNotes[item.id] = DOMPurify.sanitize(marked(item.note ?? ''))
+        }
+      }
+
+      res.render('wishlist', {
+        title: _CC.lang('WISHLIST_TITLE', wishlist.username),
+        name: wishlist.username,
+        wishlist: wishlist.doc,
+        wishlists: ownerWishlists,
+        items,
+        compiledNotes,
+        sharedInfo: (await db.get(req.params.user))?.info ?? {},
+        canEditWishlist: wishlistManager.canEditDoc(wishlist.doc, req.user),
+        canSuggest: wishlistManager.canSuggestDoc(wishlist.doc, req.user),
+      })
     },
   )
 
-  router.post('/:user', verifyAuth(), async (req, res) => {
+  router.post('/:user/:wishlistId', publicRoute(), loadWishlist, async (req, res) => {
     try {
-      const wishlist = await wishlistManager.get(req.params.user)
+      if (!wishlistManager.canSuggestDoc(req.wishlist.doc, req.user)) {
+        throw new Error(_CC.lang('WISHLIST_SUGGEST_GUARD'))
+      }
 
-      const { nonFatalErrors } = await wishlist.add({
+      const { nonFatalErrors } = await req.wishlist.add({
         itemUrlOrName: req.body.itemUrlOrName,
         suggest: req.body.suggest,
         note: req.body.note,
@@ -111,71 +192,150 @@ export default function (db) {
     } catch (error) {
       req.flash('error', `${error}`)
     }
-    res.redirect(`/wishlist/${req.params.user}`)
-  })
-
-  router.post('/:user/pledge/:itemId', verifyAuth(), async (req, res) => {
-    try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.itemId)
-
-      if (item.pledgedBy !== undefined) {
-        throw new Error(_CC.lang('WISHLIST_PLEDGE_DUPLICATE'))
-      }
-
-      await wishlist.pledge(item.id, req.user._id)
-    } catch (error) {
-      req.flash('error', `${error}`)
-    }
-
-    res.redirect(`/wishlist/${req.params.user}`)
-  })
-
-  router.post('/:user/unpledge/:itemId', verifyAuth(), async (req, res) => {
-    try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.itemId)
-
-      const pledgedByUser = item.pledgedBy === req.user._id
-      if (!pledgedByUser) {
-        throw new Error(_CC.lang('WISHLIST_UNPLEDGE_GUARD'))
-      }
-
-      await wishlist.unpledge(item.id)
-
-      req.flash('success', _CC.lang('WISHLIST_UNPLEDGE_SUCCESS'))
-    } catch (error) {
-      req.flash('error', `${error}`)
-    }
-
-    res.redirect(`/wishlist/${req.params.user}`)
-  })
-
-  router.post('/:user/remove/:itemId', verifyAuth(), async (req, res) => {
-    try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.itemId)
-
-      const isOwnWishlist = req.user._id === wishlist.username
-      const addedByUser = item.addedBy === req.user._id
-      const isAdmin = req.user.admin && _CC.config.adminCanEditAllWishlists
-      if (!isOwnWishlist && !addedByUser && !isAdmin) {
-        throw new Error(_CC.lang('WISHLIST_REMOVE_GUARD'))
-      }
-
-      await wishlist.remove(item.id)
-
-      req.flash('success', _CC.lang('WISHLIST_REMOVE_SUCCESS'))
-    } catch (error) {
-      req.flash('error', `${error}`)
-    }
-
-    res.redirect(`/wishlist/${req.params.user}`)
+    res.redirect(wishlistUrl(req.wishlist.doc))
   })
 
   router.post(
-    '/:user/move/:direction/:itemId',
+    '/:user/:wishlistId/settings',
     verifyAuth(),
+    loadWishlist,
+    requireWishlistEdit,
+    async (req, res) => {
+      try {
+        await req.wishlist.setSettings(req.body)
+        req.flash('success', _CC.lang('WISHLIST_SETTINGS_SUCCESS'))
+      } catch (error) {
+        req.flash('error', `${error}`)
+      }
+      res.redirect(wishlistUrl(req.wishlist.doc))
+    },
+  )
+
+  router.post(
+    '/:user/:wishlistId/archive-list',
+    verifyAuth(),
+    loadWishlist,
+    requireWishlistEdit,
+    async (req, res) => {
+      try {
+        await req.wishlist.archiveWishlist()
+        req.flash('success', _CC.lang('WISHLIST_ARCHIVE_SUCCESS'))
+        res.redirect('/wishlist')
+      } catch (error) {
+        req.flash('error', `${error}`)
+        res.redirect(wishlistUrl(req.wishlist.doc))
+      }
+    },
+  )
+
+  router.post(
+    '/:user/:wishlistId/restore-list',
+    verifyAuth(),
+    loadWishlist,
+    requireWishlistEdit,
+    async (req, res) => {
+      try {
+        await req.wishlist.restoreWishlist()
+        req.flash('success', _CC.lang('WISHLIST_RESTORE_SUCCESS'))
+      } catch (error) {
+        req.flash('error', `${error}`)
+      }
+      res.redirect(wishlistUrl(req.wishlist.doc))
+    },
+  )
+
+  router.post(
+    '/:user/:wishlistId/delete-list',
+    verifyAuth(),
+    loadWishlist,
+    requireWishlistEdit,
+    async (req, res) => {
+      try {
+        await req.wishlist.deleteWishlist()
+        req.flash('success', _CC.lang('WISHLIST_DELETE_SUCCESS'))
+        res.redirect(`/wishlist/${req.params.user}`)
+      } catch (error) {
+        req.flash('error', `${error}`)
+        res.redirect(wishlistUrl(req.wishlist.doc))
+      }
+    },
+  )
+
+  router.post(
+    '/:user/:wishlistId/pledge/:itemId',
+    publicRoute(),
+    loadWishlist,
+    async (req, res) => {
+      try {
+        const item = await req.wishlist.get(req.params.itemId)
+
+        if (item.pledgedBy !== undefined) {
+          throw new Error(_CC.lang('WISHLIST_PLEDGE_DUPLICATE'))
+        }
+
+        await req.wishlist.pledge(item.id, req.user._id)
+      } catch (error) {
+        req.flash('error', `${error}`)
+      }
+
+      res.redirect(wishlistUrl(req.wishlist.doc))
+    },
+  )
+
+  router.post(
+    '/:user/:wishlistId/unpledge/:itemId',
+    publicRoute(),
+    loadWishlist,
+    async (req, res) => {
+      try {
+        const item = await req.wishlist.get(req.params.itemId)
+
+        const pledgedByUser = item.pledgedBy === req.user._id
+        if (!pledgedByUser) {
+          throw new Error(_CC.lang('WISHLIST_UNPLEDGE_GUARD'))
+        }
+
+        await req.wishlist.unpledge(item.id)
+
+        req.flash('success', _CC.lang('WISHLIST_UNPLEDGE_SUCCESS'))
+      } catch (error) {
+        req.flash('error', `${error}`)
+      }
+
+      res.redirect(wishlistUrl(req.wishlist.doc))
+    },
+  )
+
+  router.post(
+    '/:user/:wishlistId/remove/:itemId',
+    verifyAuth(),
+    loadWishlist,
+    async (req, res) => {
+      try {
+        const item = await req.wishlist.get(req.params.itemId)
+
+        const isOwnWishlist = req.user._id === req.wishlist.username
+        const addedByUser = item.addedBy === req.user._id
+        const isAdmin = req.user.admin && _CC.config.adminCanEditAllWishlists
+        if (!isOwnWishlist && !addedByUser && !isAdmin) {
+          throw new Error(_CC.lang('WISHLIST_REMOVE_GUARD'))
+        }
+
+        await req.wishlist.remove(item.id)
+
+        req.flash('success', _CC.lang('WISHLIST_REMOVE_SUCCESS'))
+      } catch (error) {
+        req.flash('error', `${error}`)
+      }
+
+      res.redirect(wishlistUrl(req.wishlist.doc))
+    },
+  )
+
+  router.post(
+    '/:user/:wishlistId/move/:direction/:itemId',
+    verifyAuth(),
+    loadWishlist,
     async (req, res) => {
       try {
         const isAdmin = req.user.admin && _CC.config.adminCanEditAllWishlists
@@ -183,16 +343,14 @@ export default function (db) {
           throw new Error(_CC.lang('WISHLIST_MOVE_GUARD'))
         }
 
-        const wishlist = await wishlistManager.get(req.params.user)
-
         if (req.params.direction === 'top') {
-          await wishlist.moveTop(req.params.itemId)
+          await req.wishlist.moveTop(req.params.itemId)
         } else if (req.params.direction === 'bottom') {
-          await wishlist.moveBottom(req.params.itemId)
+          await req.wishlist.moveBottom(req.params.itemId)
         } else if (req.params.direction === 'up') {
-          await wishlist.move(req.params.itemId, -1)
+          await req.wishlist.move(req.params.itemId, -1)
         } else if (req.params.direction === 'down') {
-          await wishlist.move(req.params.itemId, 1)
+          await req.wishlist.move(req.params.itemId, 1)
         } else {
           throw new Error(_CC.lang('WISHLIST_MOVE_UNKNOWN_DIRECTION'))
         }
@@ -202,107 +360,131 @@ export default function (db) {
         req.flash('error', `${error}`)
       }
 
-      res.redirect(`/wishlist/${req.params.user}`)
+      res.redirect(wishlistUrl(req.wishlist.doc))
     },
   )
 
-  router.get('/:user/note/:id', verifyAuth(), async (req, res) => {
-    try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.id)
-      res.render('note', { item })
-    } catch (error) {
-      req.flash('error', `${error}`)
-      res.redirect(`/wishlist/${req.params.user}`)
-    }
-  })
+  router.get(
+    '/:user/:wishlistId/note/:id',
+    verifyAuth(),
+    loadWishlist,
+    async (req, res) => {
+      try {
+        const item = await req.wishlist.get(req.params.id)
+        res.render('note', { item, wishlist: req.wishlist.doc })
+      } catch (error) {
+        req.flash('error', `${error}`)
+        res.redirect(wishlistUrl(req.wishlist.doc))
+      }
+    },
+  )
 
-  router.post('/:user/note/:id', verifyAuth(), async (req, res) => {
-    try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.id)
+  router.post(
+    '/:user/:wishlistId/note/:id',
+    verifyAuth(),
+    loadWishlist,
+    async (req, res) => {
+      try {
+        const item = await req.wishlist.get(req.params.id)
 
-      const isOwnWishlist = req.user._id === req.params.user
-      const addedByUser = req.user._id === item.addedBy
-      const isAdmin = req.user.admin && _CC.config.adminCanEditAllWishlists
-      if (!isOwnWishlist && !addedByUser && !isAdmin) {
-        throw new Error(_CC.lang('NOTE_GUARD'))
+        const isOwnWishlist = req.user._id === req.params.user
+        const addedByUser = req.user._id === item.addedBy
+        const isAdmin = req.user.admin && _CC.config.adminCanEditAllWishlists
+        if (!isOwnWishlist && !addedByUser && !isAdmin) {
+          throw new Error(_CC.lang('NOTE_GUARD'))
+        }
+
+        await req.wishlist.setItemData(req.params.id, req.body)
+
+        req.flash('success', _CC.lang('NOTE_SUCCESS'))
+        res.redirect(wishlistUrl(req.wishlist.doc))
+      } catch (error) {
+        req.flash('error', `${error}`)
+        res.redirect(
+          `/wishlist/${req.params.user}/${req.params.wishlistId}/note/${req.params.id}`,
+        )
+      }
+    },
+  )
+
+  router.post(
+    '/:user/:wishlistId/refresh/:id',
+    verifyAuth(),
+    loadWishlist,
+    async (req, res) => {
+      try {
+        const item = await req.wishlist.get(req.params.id)
+
+        const isOwnWishlist = req.user._id === req.params.user
+        const addedByUser = req.user._id === item.addedBy
+        if (!isOwnWishlist && !addedByUser) {
+          throw new Error(_CC.lang('WISHLIST_REFRESH_GUARD'))
+        }
+
+        await req.wishlist.refreshItemData(item.id)
+
+        req.flash('success', _CC.lang('WISHLIST_REFRESH_SUCCESS'))
+      } catch (error) {
+        req.flash('error', `${error}`)
       }
 
-      await wishlist.setItemData(req.params.id, req.body)
+      res.redirect(
+        `/wishlist/${req.params.user}/${req.params.wishlistId}/note/${req.params.id}`,
+      )
+    },
+  )
 
-      req.flash('success', _CC.lang('NOTE_SUCCESS'))
-      res.redirect(`/wishlist/${req.params.user}`)
-    } catch (error) {
-      req.flash('error', `${error}`)
-      res.redirect(`/wishlist/${req.params.user}/note/${req.params.id}`)
-    }
-  })
+  router.post(
+    '/:user/:wishlistId/archive/:itemId',
+    verifyAuth(),
+    loadWishlist,
+    async (req, res) => {
+      try {
+        const item = await req.wishlist.get(req.params.itemId)
 
-  router.post('/:user/refresh/:id', verifyAuth(), async (req, res) => {
-    try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.id)
+        const isOwnWishlist = req.user._id === req.wishlist.username
+        const addedByUser = item.addedBy === req.user._id
+        const isAdmin = req.user.admin && _CC.config.adminCanEditAllWishlists
+        if (!isOwnWishlist && !addedByUser && !isAdmin) {
+          throw new Error(_CC.lang('WISHLIST_ARCHIVE_GUARD'))
+        }
 
-      const isOwnWishlist = req.user._id === req.params.user
-      const addedByUser = req.user._id === item.addedBy
-      if (!isOwnWishlist && !addedByUser) {
-        throw new Error(_CC.lang('WISHLIST_REFRESH_GUARD'))
+        await req.wishlist.archive(item.id)
+
+        req.flash('success', _CC.lang('WISHLIST_ARCHIVE_SUCCESS'))
+      } catch (error) {
+        req.flash('error', `${error}`)
       }
 
-      await wishlist.refreshItemData(item.id)
+      res.redirect(wishlistUrl(req.wishlist.doc))
+    },
+  )
 
-      req.flash('success', _CC.lang('WISHLIST_REFRESH_SUCCESS'))
-    } catch (error) {
-      req.flash('error', `${error}`)
-    }
+  router.post(
+    '/:user/:wishlistId/restore/:itemId',
+    verifyAuth(),
+    loadWishlist,
+    async (req, res) => {
+      try {
+        const item = await req.wishlist.get(req.params.itemId)
 
-    res.redirect(`/wishlist/${req.params.user}/note/${req.params.id}`)
-  })
+        const isOwnWishlist = req.user._id === req.wishlist.username
+        const addedByUser = item.addedBy === req.user._id
+        const isAdmin = req.user.admin && _CC.config.adminCanEditAllWishlists
+        if (!isOwnWishlist && !addedByUser && !isAdmin) {
+          throw new Error(_CC.lang('WISHLIST_RESTORE_GUARD'))
+        }
 
-  router.post('/:user/archive/:itemId', verifyAuth(), async (req, res) => {
-    try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.itemId)
+        await req.wishlist.restore(item.id)
 
-      const isOwnWishlist = req.user._id === wishlist.username
-      const addedByUser = item.addedBy === req.user._id
-      const isAdmin = req.user.admin && _CC.config.adminCanEditAllWishlists
-      if (!isOwnWishlist && !addedByUser && !isAdmin) {
-        throw new Error(_CC.lang('WISHLIST_ARCHIVE_GUARD'))
+        req.flash('success', _CC.lang('WISHLIST_RESTORE_SUCCESS'))
+      } catch (error) {
+        req.flash('error', `${error}`)
       }
 
-      await wishlist.archive(item.id)
-
-      req.flash('success', _CC.lang('WISHLIST_ARCHIVE_SUCCESS'))
-    } catch (error) {
-      req.flash('error', `${error}`)
-    }
-
-    res.redirect(`/wishlist/${req.params.user}`)
-  })
-
-  router.post('/:user/restore/:itemId', verifyAuth(), async (req, res) => {
-    try {
-      const wishlist = await wishlistManager.get(req.params.user)
-      const item = await wishlist.get(req.params.itemId)
-
-      const isOwnWishlist = req.user._id === wishlist.username
-      const addedByUser = item.addedBy === req.user._id
-      const isAdmin = req.user.admin && _CC.config.adminCanEditAllWishlists
-      if (!isOwnWishlist && !addedByUser && !isAdmin) {
-        throw new Error(_CC.lang('WISHLIST_RESTORE_GUARD'))
-      }
-
-      await wishlist.restore(item.id)
-
-      req.flash('success', _CC.lang('WISHLIST_RESTORE_SUCCESS'))
-    } catch (error) {
-      req.flash('error', `${error}`)
-    }
-
-    res.redirect(`/wishlist/${req.params.user}`)
-  })
+      res.redirect(wishlistUrl(req.wishlist.doc))
+    },
+  )
 
   return router
 }

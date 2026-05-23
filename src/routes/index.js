@@ -20,6 +20,9 @@ export default ({ db, config }) => {
   ;(async () => {
     const { rows } = await db.allDocs({ include_docs: true })
     for (const row of rows) {
+      if (row.doc.type === 'wishlist' || row.doc._id?.startsWith('_design/')) {
+        continue
+      }
       await ensurePfp(db, config, row.id)
     }
   })()

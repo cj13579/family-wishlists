@@ -15,7 +15,13 @@ export default async function ensurePfp(db, config, username) {
   const { rows } = await db.allDocs({ include_docs: true })
   const unfilteredPool = await fs.readdir('src/static/img/default-pfps')
   const filteredPool = unfilteredPool.filter(
-    (file) => !rows.find((row) => row.doc.pfp?.default === file),
+    (file) =>
+      !rows.find(
+        (row) =>
+          row.doc.type !== 'wishlist' &&
+          !row.doc._id?.startsWith('_design/') &&
+          row.doc.pfp?.default === file,
+      ),
   )
   const pool = filteredPool.length ? filteredPool : unfilteredPool
 

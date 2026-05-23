@@ -2,26 +2,31 @@ import getProductData from 'get-product-name'
 import u64 from 'u64'
 
 export class Wishlist {
-  static async new(username) {
-    const instance = new this({ username })
+  static async new(username, id) {
+    const instance = new this({ username, id })
     await instance.fetch()
     return instance
   }
 
   constructor(opts) {
     this.username = opts.username
+    this.id = opts.id
   }
 
   async fetch() {
     try {
-      this.doc = await _CC.usersDb.get(this.username)
+      this.doc = await _CC.usersDb.get(_CC.wishlistManager.getDocId(this.id))
     } catch {
       throw new Error(_CC.lang('WISHLIST_FETCH_FAIL'))
     }
-    this.items = this.doc.wishlist
+    if (this.doc.ownerUserId !== this.username) {
+      throw new Error(_CC.lang('WISHLIST_FETCH_FAIL'))
+    }
+    this.items = this.doc.items
   }
 
   async save() {
+    this.doc.updatedAt = new Date().toISOString()
     try {
       const { rev } = await _CC.usersDb.put(this.doc)
       this.doc._rev = rev
@@ -53,6 +58,7 @@ export class Wishlist {
   }
 
   async add({ itemUrlOrName, suggest, note, addedBy }) {
+    this.assertWritable()
     if (!itemUrlOrName) {
       throw new Error(_CC.lang('WISHLIST_URL_REQUIRED'))
     }
@@ -88,6 +94,7 @@ export class Wishlist {
   }
 
   async remove(id) {
+    this.assertWritable()
     const index = this.items.findIndex((item) => item.id === id)
     if (index === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
     this.items.splice(index, 1)
@@ -95,6 +102,7 @@ export class Wishlist {
   }
 
   async pledge(id, user) {
+    this.assertWritable()
     const item = await this.get(id)
     item.pledgedBy = user
 
@@ -105,12 +113,14 @@ export class Wishlist {
   }
 
   async unpledge(id) {
+    this.assertWritable()
     const item = await this.get(id)
     item.pledgedBy = undefined
     await this.save()
   }
 
   async move(id, places) {
+    this.assertWritable()
     if (places === 0) throw new Error('places should never be 0')
 
     const index = this.items.findIndex((item) => item.id === id)
@@ -141,6 +151,7 @@ export class Wishlist {
   }
 
   async moveTop(id) {
+    this.assertWritable()
     const index = this.items.findIndex((item) => item.id === id)
     if (index === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
 
@@ -150,6 +161,7 @@ export class Wishlist {
   }
 
   async moveBottom(id) {
+    this.assertWritable()
     const index = this.items.findIndex((item) => item.id === id)
     if (index === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
 
@@ -159,6 +171,7 @@ export class Wishlist {
   }
 
   async setItemData(id, data) {
+    this.assertWritable()
     const item = await this.get(id)
 
     for (const key of ['name', 'note', 'url', 'price', 'image']) {
@@ -172,6 +185,7 @@ export class Wishlist {
   }
 
   async refreshItemData(id) {
+    this.assertWritable()
     const item = await this.get(id)
 
     if (!item.url) {
@@ -189,15 +203,65 @@ export class Wishlist {
   }
 
   async archive(id) {
+    this.assertWritable()
     const item = await this.get(id)
     item.archived = true
     await this.save()
   }
 
   async restore(id) {
+    this.assertWritable()
     const item = await this.get(id)
     item.archived = false
     await this.save()
+  }
+
+  async rename(name) {
+    this.doc.name = _CC.wishlistManager.validateName(name)
+    await this.save()
+  }
+
+  async setSettings({ name, description, visibility, allowedUsers }) {
+    this.doc.name = _CC.wishlistManager.validateName(name)
+    this.doc.description = description ?? ''
+    this.doc.visibility = visibility === 'private' ? 'private' : 'public'
+    this.doc.allowedUsers = allowedUsers
+      ? allowedUsers
+          .split(',')
+          .map((user) => user.trim())
+          .filter(Boolean)
+      : []
+    await this.save()
+  }
+
+  async archiveWishlist() {
+    if (this.doc.isDefault) {
+      throw new Error(_CC.lang('WISHLIST_DEFAULT_DELETE_GUARD'))
+    }
+    this.doc.archivedAt = new Date().toISOString()
+    await this.save()
+  }
+
+  async restoreWishlist() {
+    this.doc.archivedAt = null
+    await this.save()
+  }
+
+  async deleteWishlist() {
+    if (this.doc.isDefault) {
+      throw new Error(_CC.lang('WISHLIST_DEFAULT_DELETE_GUARD'))
+    }
+    await _CC.usersDb.remove(this.doc)
+    const user = await _CC.usersDb.get(this.username)
+    user.wishlistIds = (user.wishlistIds ?? []).filter((id) => id !== this.id)
+    await _CC.usersDb.put(user)
+    await _CC.wishlistManager.clearCache()
+  }
+
+  assertWritable() {
+    if (this.doc.archivedAt) {
+      throw new Error(_CC.lang('WISHLIST_ARCHIVED_READ_ONLY'))
+    }
   }
 }
 

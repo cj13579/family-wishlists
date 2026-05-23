@@ -119,6 +119,10 @@ if (config.oidcEnabled) {
             try {
               await db.put(newUser)
               await ensurePfp(db, config, username)
+              await _CC.wishlistManager.create({
+                ownerUserId: username,
+                name: 'Wishlist',
+              })
               const createdUser = await db.get(username)
               return done(null, createdUser)
             } catch (err) {
@@ -204,14 +208,34 @@ app.use((_req, res, next) => {
 
 app.use(BodyParser.urlencoded({ extended: true }))
 app.use(CookieParser())
+const sessionStore: any = new PouchSession(new PouchDB('sessions'))
+const setSession = sessionStore.set.bind(sessionStore)
+sessionStore.set = function (sid, session, callback) {
+  setSession(sid, { ...session }, callback)
+}
+sessionStore.destroy = async function (sid, callback = (_error?: Error) => {}) {
+  try {
+    const doc = this.sessions[sid] ?? (await this.pouch.get(sid))
+    delete this.sessions[sid]
+    await this.pouch.remove(doc)
+    callback()
+  } catch (error) {
+    if (error.status === 404) {
+      delete this.sessions[sid]
+      return callback()
+    }
+    callback(error)
+  }
+}
 app.use(
   session({
     secret: config.secret,
     resave: false,
     saveUninitialized: true,
-    store: new PouchSession(new PouchDB('sessions')),
+    store: sessionStore,
     cookie: {
       maxAge: config.sessionMaxAge,
+      path: config.base || '/',
     },
     name: 'christmas_community.connect.sid',
     genid: () => nanoidWithoutUnderscores(),

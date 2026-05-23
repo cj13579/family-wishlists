@@ -6,8 +6,12 @@ export default function () {
 
   router.get('/', verifyAuth(), (_req, res) => res.render('logout'))
   router.post('/', (req, res) => {
-    req.logout()
-    res.redirect('/')
+    req.logout((error) => {
+      if (error) {
+        req.flash('error', `${error}`)
+      }
+      res.redirect('/')
+    })
   })
 
   return router

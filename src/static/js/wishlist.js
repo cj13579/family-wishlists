@@ -37,7 +37,7 @@ function listen(element, upOrDown) {
       const numItems = tr.parentElement.rows.length
 
       const res = fetch(
-        `/api/wishlist/${document.querySelector('[type="data/user_id"]').textContent}/${tr.id}/move/${upOrDown}`,
+        `/api/wishlist/${document.querySelector('[type="data/user_id"]').textContent}/${document.querySelector('[type="data/wishlist_id"]').textContent}/${tr.id}/move/${upOrDown}`,
         {
           method: 'post',
           credentials: 'include',

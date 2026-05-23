@@ -9,13 +9,16 @@ export default function () {
     })
   })
 
-  router.post('/:user/:itemId/move/:direction', async (req, res) => {
+  router.post('/:user/:wishlistId/:itemId/move/:direction', async (req, res) => {
     try {
       if (req.user._id !== req.params.user) {
         throw new Error(_CC.lang('WISHLIST_MOVE_GUARD'))
       }
 
-      const wishlist = await _CC.wishlistManager.get(req.params.user)
+      const wishlist = await _CC.wishlistManager.get(
+        req.params.user,
+        req.params.wishlistId,
+      )
       if (req.params.direction === 'top') {
         await wishlist.moveTop(req.params.itemId)
       } else if (req.params.direction === 'up') {
