@@ -250,6 +250,8 @@ export const strings = {
   WISHLIST_NAME_TOO_LONG: 'Wishlist name must be 256 characters or fewer.',
   WISHLIST_NOTE: 'Note',
   WISHLIST_OPTIONAL: 'Optional',
+  WISHLIST_PAGE_NAME: (ownerName, wishlistName) =>
+    `${ownerName} ${wishlistName} wishlist`,
   WISHLIST_PLEDGE_DUPLICATE: 'Item already pledged for',
   WISHLIST_PLEDGE_ITEM: 'Pledge item',
   WISHLIST_PLEDGE_SUCCESS: 'Successfully pledged for item!',

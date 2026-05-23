@@ -152,6 +152,14 @@ export default function (db) {
     async (req, res) => {
       const wishlist = req.wishlist
       const items = await wishlist.itemsVisibleToUser(req.user._id)
+      const wishlistOwner = await db.get(req.params.user)
+      const ownerName =
+        `${wishlistOwner.displayName ?? ''}`.trim() || wishlistOwner._id
+      const wishlistPageName = _CC.lang(
+        'WISHLIST_PAGE_NAME',
+        ownerName,
+        wishlist.doc.name,
+      )
       const ownerWishlists = await wishlistManager.listForOwner(req.params.user, {
         viewer: req.user,
         includeArchived: wishlistManager.canEditDoc(wishlist.doc, req.user),
@@ -165,13 +173,14 @@ export default function (db) {
       }
 
       res.render('wishlist', {
-        title: _CC.lang('WISHLIST_TITLE', wishlist.username),
+        title: _CC.lang('WISHLIST_TITLE', wishlistPageName),
         name: wishlist.username,
+        wishlistPageName,
         wishlist: wishlist.doc,
         wishlists: ownerWishlists,
         items,
         compiledNotes,
-        sharedInfo: (await db.get(req.params.user))?.info ?? {},
+        sharedInfo: wishlistOwner.info ?? {},
         canEditWishlist: wishlistManager.canEditDoc(wishlist.doc, req.user),
         canSuggest: wishlistManager.canSuggestDoc(wishlist.doc, req.user),
       })
