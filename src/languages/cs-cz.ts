@@ -204,5 +204,5 @@ export const strings = {
   WISHLIST_URL_REQUIRED: 'Nevyplněna položka nebo odkaz na ni.',
   WISHLISTS_COUNTS_SELF: (name, total) => `${name}: ???/${total}`,
   WISHLISTS_COUNTS: (name, pledged, total) => `${name}: ${pledged}/${total}`,
-  WISHLISTS_TITLE: `${_CC.config.siteTitle} - Seznamy přání`,
+  WISHLISTS_TITLE: `Seznamy přání`,
 } as const

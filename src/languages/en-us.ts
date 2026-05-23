@@ -293,7 +293,7 @@ export const strings = {
   WISHLIST_ITEM_OPTIONS: 'Options',
   WISHLISTS_COUNTS_SELF: (name, total) => `${name}: ???/${total}`,
   WISHLISTS_COUNTS: (name, pledged, total) => `${name}: ${pledged}/${total}`,
-  WISHLISTS_TITLE: `${_CC.config.siteTitle} - Wishlists`,
+  WISHLISTS_TITLE: `Wishlists`,
   YES: 'Yes',
   NO: 'No',
 } as const

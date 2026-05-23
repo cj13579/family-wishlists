@@ -239,5 +239,5 @@ export const strings = {
   WISHLIST_URL_REQUIRED: 'URL ou Nome do item necessário!',
   WISHLISTS_COUNTS_SELF: (name, total) => `${name}: ???/${total}`,
   WISHLISTS_COUNTS: (name, pledged, total) => `${name}: ${pledged}/${total}`,
-  WISHLISTS_TITLE: `${_CC.config.siteTitle} - Listas`,
+  WISHLISTS_TITLE: `Listas`,
 } as const

@@ -212,5 +212,5 @@ export const strings = {
   WISHLIST_URL_REQUIRED: 'URL-ul sau numele articolului trebuie completat',
   WISHLISTS_COUNTS_SELF: (name, total) => `${name}: ???/${total}`,
   WISHLISTS_COUNTS: (name, pledged, total) => `${name}: ${pledged}/${total}`,
-  WISHLISTS_TITLE: `${_CC.config.siteTitle} - Liste cu Dorințe`,
+  WISHLISTS_TITLE: `Liste cu Dorințe`,
 } as const
