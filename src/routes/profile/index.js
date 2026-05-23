@@ -13,6 +13,18 @@ export default function ({ db, ensurePfp }) {
     res.render('profile', { title: _CC.lang('PROFILE_TITLE', req.user._id) })
   })
 
+  router.post('/display-name', verifyAuth(), async (req, res) => {
+    const displayName = `${req.body.displayName ?? ''}`.trim()
+    if (displayName.length > 256) {
+      req.flash('error', _CC.lang('PROFILE_DISPLAY_NAME_TOO_LONG'))
+      return res.redirect('/profile')
+    }
+    req.user.displayName = displayName
+    await db.put(req.user)
+    req.flash('success', _CC.lang('PROFILE_DISPLAY_NAME_SUCCESS'))
+    res.redirect('/profile')
+  })
+
   const INFO_KEYS = [
     'shoeSize',
     'ringSize',

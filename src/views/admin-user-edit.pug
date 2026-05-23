@@ -45,6 +45,24 @@ block content
               .control
                 input.button.is-primary(type='submit' value=lang('ADMIN_USER_EDIT_CHANGE_USERNAME'))
         .column.is-narrow
+          h2= lang('ADMIN_USER_EDIT_DISPLAY_NAME')
+          form(action=`${_CC.config.base}admin-settings/edit/display-name/${user._id}`, method='POST')
+            .field
+              label.label= lang('ADMIN_USER_EDIT_DISPLAY_NAME')
+              .control.has-icons-left
+                input.input(
+                  type='text',
+                  name='displayName',
+                  placeholder=user._id,
+                  value=user.displayName || '',
+                  maxlength='256'
+                )
+                span.icon.is-small.is-left
+                  i.fas.fa-id-card
+            .field
+              .control
+                input.button.is-primary(type='submit' value=lang('ADMIN_USER_EDIT_DISPLAY_NAME_SAVE'))
+        .column.is-narrow
           h2= lang('ADMIN_USER_EDIT_PLEDGE_ONLY')
           form(action=`${_CC.config.base}admin-settings/edit/pledgeOnly/${user._id}`, method='POST')
             .field

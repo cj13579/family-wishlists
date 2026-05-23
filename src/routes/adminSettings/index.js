@@ -71,7 +71,10 @@ export default function ({ db, ensurePfp }) {
     })
 
     await ensurePfp(username)
-    await _CC.wishlistManager.create({ ownerUserId: username, name: 'Wishlist' })
+    await _CC.wishlistManager.create({
+      ownerUserId: username,
+      name: 'Wishlist',
+    })
     res.redirect(`/admin-settings/edit/${req.body.newUserUsername.trim()}`)
   })
 
@@ -178,6 +181,24 @@ export default function ({ db, ensurePfp }) {
       return res.redirect(`/admin-settings/edit/${oldName}`)
     }
   })
+
+  router.post(
+    '/edit/display-name/:userToEdit',
+    verifyAuth(),
+    async (req, res) => {
+      if (!req.user.admin) return res.redirect('/')
+      const userDoc = await db.get(req.params.userToEdit)
+      const displayName = `${req.body.displayName ?? ''}`.trim()
+      if (displayName.length > 256) {
+        req.flash('error', _CC.lang('ADMIN_USER_EDIT_DISPLAY_NAME_TOO_LONG'))
+        return res.redirect(`/admin-settings/edit/${req.params.userToEdit}`)
+      }
+      userDoc.displayName = displayName
+      await db.put(userDoc)
+      req.flash('success', _CC.lang('ADMIN_USER_EDIT_DISPLAY_NAME_SUCCESS'))
+      return res.redirect(`/admin-settings/edit/${req.params.userToEdit}`)
+    },
+  )
 
   router.post(
     '/edit/pledgeOnly/:userToChange',
@@ -308,7 +329,9 @@ export default function ({ db, ensurePfp }) {
         }
         let changed = false
         const originalLength = doc.items.length
-        doc.items = doc.items.filter((item) => item.addedBy !== userToRemove._id)
+        doc.items = doc.items.filter(
+          (item) => item.addedBy !== userToRemove._id,
+        )
         if (doc.items.length !== originalLength) changed = true
         for (const item of doc.items) {
           if (item.pledgedBy === userToRemove._id) {

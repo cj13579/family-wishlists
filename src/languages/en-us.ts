@@ -59,6 +59,11 @@ export const strings = {
   ADMIN_USER_EDIT_DELETE_USER: (name) => `Remove user ${name}`,
   ADMIN_USER_EDIT_DEMOTE_SELF: 'You cannot demote yourself',
   ADMIN_USER_EDIT_DEMOTE: (name) => `Demote ${name}`,
+  ADMIN_USER_EDIT_DISPLAY_NAME: 'Display Name',
+  ADMIN_USER_EDIT_DISPLAY_NAME_SAVE: 'Save Display Name',
+  ADMIN_USER_EDIT_DISPLAY_NAME_SUCCESS: 'Changed display name!',
+  ADMIN_USER_EDIT_DISPLAY_NAME_TOO_LONG:
+    'Display name must be 256 characters or fewer.',
   ADMIN_USER_EDIT_EDITING_USER: (name) => `Editing user "${name}"`,
   ADMIN_USER_EDIT_GENERATE_NEW_LINK: 'Generate New Link',
   ADMIN_USER_EDIT_IMPERSONATE_BUTTON: (name) => `Log in as ${name}`,
@@ -131,6 +136,11 @@ export const strings = {
   NOTE_URL: 'URL',
   PROFILE_COAT_SIZE: 'Suit/Blazer/Coat Size',
   PROFILE_DRESS_SIZE: 'Dress Size',
+  PROFILE_DISPLAY_NAME: 'Display Name',
+  PROFILE_DISPLAY_NAME_SAVE: 'Save Display Name',
+  PROFILE_DISPLAY_NAME_SUCCESS: 'Changed display name!',
+  PROFILE_DISPLAY_NAME_TOO_LONG:
+    'Display name must be 256 characters or fewer.',
   PROFILE_HAT_SIZE: 'Hat Size',
   PROFILE_HEADER: 'Profile',
   PROFILE_PANTS_SIZE: 'Pants Size',

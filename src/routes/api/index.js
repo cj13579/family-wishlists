@@ -28,25 +28,28 @@ export default function ({ db }) {
       .filter(
         (doc) => doc.type !== 'wishlist' && !doc._id?.startsWith('_design/'),
       )
-      .map((doc) => doc._id)
-      .filter((username) => username && username !== req.user._id)
-      .filter((username) => {
+      .map((doc) => ({
+        username: doc._id,
+        displayName: `${doc.displayName ?? ''}`.trim() || doc._id,
+      }))
+      .filter((user) => user.username && user.username !== req.user._id)
+      .filter((user) => {
+        const username = user.username
         const normalized = username.toLowerCase()
         if (seen.has(normalized)) return false
         seen.add(normalized)
         return normalized.includes(query)
       })
       .sort((a, b) => {
-        const aLower = a.toLowerCase()
-        const bLower = b.toLowerCase()
+        const aLower = a.username.toLowerCase()
+        const bLower = b.username.toLowerCase()
         if (aLower === query) return -1
         if (bLower === query) return 1
         if (aLower.startsWith(query) && !bLower.startsWith(query)) return -1
         if (bLower.startsWith(query) && !aLower.startsWith(query)) return 1
-        return a.localeCompare(b)
+        return a.username.localeCompare(b.username)
       })
       .slice(0, 20)
-      .map((username) => ({ username, displayName: username }))
 
     res.send(results)
   })

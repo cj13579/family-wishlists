@@ -11,6 +11,27 @@ mixin sharedInfoProp(key, label)
           span.icon
             i.fas.fa-save
 
+mixin displayNameForm()
+  form(action=`${_CC.config.base}profile/display-name`, method='POST')
+    .field
+      label.label= lang('PROFILE_DISPLAY_NAME')
+      .control.has-icons-left
+        input.input(
+          type='text',
+          name='displayName',
+          value=req.user.displayName || '',
+          maxlength='256',
+          placeholder=req.user._id
+        )
+        span.icon.is-small.is-left
+          i.fas.fa-id-card
+    .field
+      .control
+        button.button.is-primary(type='submit')
+          span.icon
+            i.fas.fa-save
+          span= lang('PROFILE_DISPLAY_NAME_SAVE')
+
 block content
   if config.pfp
     h2= lang('PROFILE_HEADER')
@@ -25,6 +46,7 @@ block content
               .column.is-narrow
               .column
                 span.is-size-3= req.user._id
+                +displayNameForm()
                 form(action=`${_CC.config.base}profile/upload-pfp` method="POST" enctype="multipart/form-data")
                   .upload-pfp-no-js
                     label.label= lang('PROFILE_PFP_UPLOAD')
@@ -44,6 +66,11 @@ block content
                             i.fas.fa-upload
                           span= lang('PROFILE_PFP_UPLOAD')
                         input.input.is-hidden#profilePicture(type="file" name="profilePicture", accept="image/png, image/jpeg, image/jpg")
+  else
+    h2= lang('PROFILE_HEADER')
+    .box
+      span.is-size-3= req.user._id
+      +displayNameForm()
   if !req.user.pledgeOnly
     h2= lang('PROFILE_SHARED_INFORMATION')
     form(action=`${_CC.config.base}profile/info`, method='POST')
