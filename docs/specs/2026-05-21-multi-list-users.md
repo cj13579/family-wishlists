@@ -1,9 +1,5 @@
 # Multiple Wishlists per User
 
-Status: Draft
-Owner: Chris
-Created: 2026-05-21
-
 ## Goal
 The purpose of this feature is to allow users to have multiple wishlists.
 
