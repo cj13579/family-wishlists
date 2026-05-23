@@ -51,32 +51,42 @@ block content
     div!= _CC.config.customHtml.wishlists
 
   if canCreateWishlist
-    .box
-      h2.title.is-5= lang('WISHLIST_CREATE')
-      form(action=`${_CC.config.base}wishlist/${req.user._id}/create`, method='POST')
-        .field
-          label.label= lang('WISHLIST_NAME')
-          .control
-            input.input(type='text', name='name', value='Wishlist', maxlength='256', required)
-        .field
-          label.label= lang('WISHLIST_DESCRIPTION')
-          .control
-            textarea.textarea(name='description')
-        .field
-          label.label= lang('WISHLIST_VISIBILITY')
-          .control
-            .select
-              select(name='visibility')
-                option(value='public')= lang('WISHLIST_PUBLIC')
-                option(value='private')= lang('WISHLIST_PRIVATE')
-        .field
-          .control
-            input.button.is-primary(type='submit', value=lang('WISHLIST_CREATE'))
+    #createWishlistModal.modal(class=createWishlistErrors.length ? 'is-active' : '')
+      .modal-background(data-create-wishlist-close)
+      .modal-card
+        header.modal-card-head
+          p.modal-card-title= lang('WISHLIST_CREATE')
+          button.delete(type='button', aria-label='close', data-create-wishlist-close)
+        section.modal-card-body
+          if createWishlistErrors.length
+            each error in createWishlistErrors
+              p.has-text-danger= (error.toString().startsWith('[object ') ? JSON.stringify(error) : error.toString())
+          form#createWishlistForm(action=`${_CC.config.base}wishlist/${req.user._id}/create`, method='POST')
+            .field
+              label.label= lang('WISHLIST_NAME')
+              .control
+                input#createWishlistName.input(type='text', name='name', value=createWishlistForm.name, maxlength='256', required)
+            .field
+              label.label= lang('WISHLIST_DESCRIPTION')
+              .control
+                textarea.textarea(name='description')= createWishlistForm.description
+            .field
+              label.label= lang('WISHLIST_VISIBILITY')
+              .control
+                .select
+                  select(name='visibility')
+                    option(value='public', selected=createWishlistForm.visibility !== 'private')= lang('WISHLIST_PUBLIC')
+                    option(value='private', selected=createWishlistForm.visibility === 'private')= lang('WISHLIST_PRIVATE')
+        footer.modal-card-foot
+          button.button.is-primary(type='submit', form='createWishlistForm')
+            span.icon
+              i.fas.fa-plus
+            span= lang('WISHLIST_CREATE')
 
   ul.noStyle.noLeftMargin
     each user in users
       - const ownerWishlists = wishlistsByOwner.get(user.id) || []
-      if ownerWishlists.length > 0 && !user.doc.pledgeOnly
+      if (ownerWishlists.length > 0 || (canCreateWishlist && user.id === req.user._id)) && !user.doc.pledgeOnly
         li
           .box
             .columns.is-mobile
@@ -85,7 +95,17 @@ block content
                   figure.image.is-square.is-fullwidth.is-marginless(style='display: inline-block;')
                     img.is-rounded.is-fullwidth(src=_CC.getUrlForPfp(user.doc.pfp), style='object-fit: cover;')
               .column
-                h2.title.is-5= user.id
+                .level.is-mobile
+                  .level-left
+                    .level-item
+                      h2.title.is-5= user.id
+                  if canCreateWishlist && user.id === req.user._id
+                    .level-right
+                      .level-item
+                        button.button.is-primary(type='button', data-create-wishlist-open)
+                          span.icon
+                            i.fas.fa-plus
+                          span= lang('WISHLIST_CREATE')
                 each wishlist in ownerWishlists
                   - const wishlistTotals = totals(wishlist)
                   a.is-block(href=`${_CC.config.base}wishlist/${wishlist.ownerUserId}/${wishlist.id}`)
@@ -101,3 +121,21 @@ block content
       })
     document.querySelectorAll('.wishlist-dropdown-container-unloaded')
       .forEach(container => container.classList.remove('wishlist-dropdown-container-unloaded'))
+    const createWishlistModal = document.getElementById('createWishlistModal')
+    const createWishlistName = document.getElementById('createWishlistName')
+    const openCreateWishlistModal = () => {
+      if (!createWishlistModal) return
+      createWishlistModal.classList.add('is-active')
+      createWishlistName?.focus()
+    }
+    const closeCreateWishlistModal = () => {
+      createWishlistModal?.classList.remove('is-active')
+    }
+    document.querySelectorAll('[data-create-wishlist-open]')
+      .forEach(button => button.addEventListener('click', openCreateWishlistModal))
+    document.querySelectorAll('[data-create-wishlist-close]')
+      .forEach(button => button.addEventListener('click', closeCreateWishlistModal))
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeCreateWishlistModal()
+    })
+    if (createWishlistModal?.classList.contains('is-active')) createWishlistName?.focus()

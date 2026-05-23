@@ -94,6 +94,12 @@ export default function (db) {
       totals,
       canCreateWishlist:
         req.user._id !== '_CCUNKNOWN' && !req.user.pledgeOnly,
+      createWishlistErrors: req.flash('createWishlistError'),
+      createWishlistForm: {
+        name: req.flash('createWishlistName')[0] ?? 'Wishlist',
+        description: req.flash('createWishlistDescription')[0] ?? '',
+        visibility: req.flash('createWishlistVisibility')[0] ?? 'public',
+      },
     })
   })
 
@@ -111,7 +117,10 @@ export default function (db) {
       req.flash('success', _CC.lang('WISHLIST_CREATED'))
       return res.redirect(wishlistUrl(wishlist.doc))
     } catch (error) {
-      req.flash('error', `${error}`)
+      req.flash('createWishlistError', `${error}`)
+      req.flash('createWishlistName', req.body.name ?? '')
+      req.flash('createWishlistDescription', req.body.description ?? '')
+      req.flash('createWishlistVisibility', req.body.visibility ?? 'public')
       return res.redirect('/wishlist')
     }
   })
