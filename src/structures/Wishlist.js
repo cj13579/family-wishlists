@@ -170,6 +170,96 @@ export class Wishlist {
     await this.save()
   }
 
+  canMoveItemToDoc(item, destinationDoc, actor = {}) {
+    if (!actor?._id || actor._id === '_CCUNKNOWN') return false
+    if (actor.pledgeOnly) return false
+    if (this.doc.archivedAt || destinationDoc?.archivedAt) return false
+    if (destinationDoc?.ownerUserId !== this.doc.ownerUserId) return false
+    if (destinationDoc.id === this.doc.id) return false
+
+    const hiddenSuggestion =
+      item.addedBy !== this.doc.ownerUserId && item.pledgedBy === undefined
+    const canGloballyEdit =
+      actor.admin && _CC.config.adminCanEditAllWishlists
+
+    if ((actor._id === this.doc.ownerUserId || canGloballyEdit) && !hiddenSuggestion) {
+      return true
+    }
+
+    return (
+      hiddenSuggestion &&
+      item.addedBy === actor._id &&
+      _CC.wishlistManager.canSuggestDoc(this.doc, actor) &&
+      _CC.wishlistManager.canSuggestDoc(destinationDoc, actor)
+    )
+  }
+
+  async moveItemToWishlist(itemId, destinationWishlistId, actor) {
+    this.assertWritable()
+
+    if (!destinationWishlistId || destinationWishlistId === this.id) {
+      throw new Error(_CC.lang('WISHLIST_MOVE_DESTINATION_INVALID'))
+    }
+
+    let destinationDoc
+    try {
+      destinationDoc = await _CC.usersDb.get(
+        _CC.wishlistManager.getDocId(destinationWishlistId),
+      )
+    } catch {
+      throw new Error(_CC.lang('WISHLIST_MOVE_DESTINATION_INVALID'))
+    }
+
+    if (
+      destinationDoc.type !== 'wishlist' ||
+      destinationDoc.ownerUserId !== this.doc.ownerUserId ||
+      destinationDoc.archivedAt
+    ) {
+      throw new Error(_CC.lang('WISHLIST_MOVE_DESTINATION_INVALID'))
+    }
+
+    const itemIndex = this.items.findIndex((item) => item.id === itemId)
+    if (itemIndex === -1) throw new Error(_CC.lang('WISHLIST_ITEM_MISSING'))
+
+    const item = structuredClone(this.items[itemIndex])
+    if (!this.canMoveItemToDoc(item, destinationDoc, actor)) {
+      throw new Error(_CC.lang('WISHLIST_MOVE_TO_LIST_GUARD'))
+    }
+
+    if (destinationDoc.items.some((destinationItem) => destinationItem.id === item.id)) {
+      throw new Error(_CC.lang('WISHLIST_MOVE_COLLISION'))
+    }
+
+    destinationDoc.items.push(item)
+    destinationDoc.updatedAt = new Date().toISOString()
+
+    try {
+      const { rev } = await _CC.usersDb.put(destinationDoc)
+      destinationDoc._rev = rev
+    } catch {
+      throw new Error(_CC.lang('WISHLIST_CONFLICT'))
+    }
+
+    this.items.splice(itemIndex, 1)
+    this.doc.updatedAt = new Date().toISOString()
+
+    try {
+      await this.save()
+    } catch {
+      try {
+        await rollbackDestinationMove(destinationDoc._id, item.id)
+      } catch {
+        // Best effort rollback; preserving the source item is safer than hiding
+        // the conflict behind a second persistence error.
+      }
+      await _CC.wishlistManager.clearCache()
+      throw new Error(_CC.lang('WISHLIST_CONFLICT'))
+    }
+
+    await _CC.wishlistManager.clearCache()
+    return destinationDoc
+  }
+
   async setItemData(id, data) {
     this.assertWritable()
     const item = await this.get(id)
@@ -293,4 +383,13 @@ function parseURL(string) {
   } catch {
     // Not a valid URL
   }
+}
+
+async function rollbackDestinationMove(destinationDocId, itemId) {
+  const destinationDoc = await _CC.usersDb.get(destinationDocId)
+  const itemIndex = destinationDoc.items.findIndex((item) => item.id === itemId)
+  if (itemIndex === -1) return
+  destinationDoc.items.splice(itemIndex, 1)
+  destinationDoc.updatedAt = new Date().toISOString()
+  await _CC.usersDb.put(destinationDoc)
 }

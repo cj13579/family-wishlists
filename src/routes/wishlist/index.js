@@ -164,6 +164,21 @@ export default function (db) {
         viewer: req.user,
         includeArchived: wishlistManager.canEditDoc(wishlist.doc, req.user),
       })
+      const activeDestinationWishlists = ownerWishlists.filter(
+        (list) => !list.archivedAt && list.id !== wishlist.doc.id,
+      )
+      const moveDestinationWishlists = activeDestinationWishlists.filter((list) =>
+        items.some((item) => wishlist.canMoveItemToDoc(item, list, req.user)),
+      )
+      const movableItemIds = new Set(
+        items
+          .filter((item) =>
+            moveDestinationWishlists.some((list) =>
+              wishlist.canMoveItemToDoc(item, list, req.user),
+            ),
+          )
+          .map((item) => item.id),
+      )
 
       const compiledNotes = {}
       if (_CC.config.wishlist.note.markdown) {
@@ -183,6 +198,11 @@ export default function (db) {
         sharedInfo: wishlistOwner.info ?? {},
         canEditWishlist: wishlistManager.canEditDoc(wishlist.doc, req.user),
         canSuggest: wishlistManager.canSuggestDoc(wishlist.doc, req.user),
+        canManageWishlistItems:
+          req.user._id === req.params.user ||
+          (req.user.admin && _CC.config.adminCanEditAllWishlists),
+        moveDestinationWishlists,
+        movableItemIds,
       })
     },
   )
@@ -382,6 +402,30 @@ export default function (db) {
       }
 
       res.redirect(wishlistUrl(req.wishlist.doc))
+    },
+  )
+
+  router.post(
+    '/:user/:wishlistId/move-to-list/:itemId',
+    verifyAuth(),
+    loadWishlist,
+    async (req, res) => {
+      try {
+        const destinationDoc = await req.wishlist.moveItemToWishlist(
+          req.params.itemId,
+          req.body.destinationWishlistId,
+          req.user,
+        )
+
+        req.flash(
+          'success',
+          _CC.lang('WISHLIST_MOVE_TO_LIST_SUCCESS', destinationDoc.name),
+        )
+        res.redirect(wishlistUrl(destinationDoc))
+      } catch (error) {
+        req.flash('error', `${error}`)
+        res.redirect(wishlistUrl(req.wishlist.doc))
+      }
     },
   )
 

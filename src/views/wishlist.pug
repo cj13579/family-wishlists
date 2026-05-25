@@ -6,6 +6,22 @@ mixin sharedInfoProp(key, label)
       th= lang(label)
       td= sharedInfo[key]
 
+mixin moveToListForm(item, compact)
+  if movableItemIds.has(item.id) && moveDestinationWishlists.length > 0
+    form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/move-to-list/${item.id}`)
+      .field.has-addons.inline
+        .control.inline
+          .select(class=compact ? 'is-small' : '')
+            select(name='destinationWishlistId', aria-label=lang('WISHLIST_MOVE_TO_LIST'))
+              each list in moveDestinationWishlists
+                if req.wishlist.canMoveItemToDoc(item, list, req.user)
+                  option(value=list.id)= list.name
+        .control.inline
+          button.button.is-primary(type='submit', class=compact ? 'is-small' : '')
+            span.icon
+              i.fas.fa-exchange-alt
+            span= lang('WISHLIST_MOVE_TO_LIST')
+
 mixin wishlistTable(items, archived)
   .box
     table.table.has-mobile-cards
@@ -18,7 +34,7 @@ mixin wishlistTable(items, archived)
         th= lang('WISHLIST_ADDED_BY')
         if !(req.params.user === req.user._id)
           th(style='width: 10%;')= lang('WISHLIST_PLEDGE')
-        if req.params.user === req.user._id || (req.user.admin && _CC.config.adminCanEditAllWishlists)
+        if canManageWishlistItems || movableItemIds.size > 0
           th(style='width: 10%;')= lang('WISHLIST_ITEM_OPTIONS')
       tbody
         each item, index in items
@@ -76,73 +92,80 @@ mixin wishlistTable(items, archived)
                     span.ugc=lang('WISHLIST_PLEDGED_GUEST')
                   else
                     span.ugc=lang('WISHLIST_PLEDGED', item.pledgedBy)
-            if req.params.user === req.user._id || (req.user.admin && _CC.config.adminCanEditAllWishlists)
+            if canManageWishlistItems || movableItemIds.size > 0
               td(data-label=lang('WISHLIST_ITEM_OPTIONS'))
-                div.dropdown.is-right.is-hoverable
-                  div.dropdown-trigger
-                    button.button.is-primary(
-                      aria-haspopup='true',
-                      aria-controls=`dropdown-menu${index}`
-                    )
-                      span.icon
-                        i.fas.fa-cog
-                  div.dropdown-menu(id=`dropdown-menu${index}`, role='menu')
-                    div.dropdown-content
-                      form.inline(method='GET', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/note/${item.id}`)
-                        button.button.dropdown-item.is-text(
-                          type='submit'
-                        )
-                          span= lang('WISHLIST_EDIT_ITEM')
-                          i.far.fa-edit
+                if canManageWishlistItems || movableItemIds.has(item.id)
+                  div.dropdown.is-right.is-hoverable
+                    div.dropdown-trigger
+                      button.button.is-primary(
+                        aria-haspopup='true',
+                        aria-controls=`dropdown-menu${index}`
+                      )
+                        span.icon
+                          i.fas.fa-cog
+                    div.dropdown-menu(id=`dropdown-menu${index}`, role='menu')
+                      div.dropdown-content
+                        if canManageWishlistItems
+                          form.inline(method='GET', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/note/${item.id}`)
+                            button.button.dropdown-item.is-text(
+                              type='submit'
+                            )
+                              span= lang('WISHLIST_EDIT_ITEM')
+                              i.far.fa-edit
 
-                      if !archived
-                        form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/move/up/${item.id}`)
-                          button.button.dropdown-item.is-text(
-                            type='submit',
-                            disabled=index === 0
-                          )
-                            span= lang('WISHLIST_MOVE_ITEM_UP')
-                            i.fas.fa-arrow-up
+                          if !archived
+                            form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/move/up/${item.id}`)
+                              button.button.dropdown-item.is-text(
+                                type='submit',
+                                disabled=index === 0
+                              )
+                                span= lang('WISHLIST_MOVE_ITEM_UP')
+                                i.fas.fa-arrow-up
 
-                        form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/move/down/${item.id}`)
-                          button.button.dropdown-item.is-text(
-                            type='submit',
-                            disabled=index === items.length - 1
-                          )
-                            span= lang('WISHLIST_MOVE_ITEM_DOWN') 
-                            i.fas.fa-arrow-down
+                            form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/move/down/${item.id}`)
+                              button.button.dropdown-item.is-text(
+                                type='submit',
+                                disabled=index === items.length - 1
+                              )
+                                span= lang('WISHLIST_MOVE_ITEM_DOWN') 
+                                i.fas.fa-arrow-down
 
-                        form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/move/top/${item.id}`)
-                          button.button.dropdown-item.is-text(
-                            type='submit',
-                            disabled=index === 0
-                          )
-                            span= lang('WISHLIST_MOVE_ITEM_TOP') 
-                            i.fas.fa-angle-double-up
+                            form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/move/top/${item.id}`)
+                              button.button.dropdown-item.is-text(
+                                type='submit',
+                                disabled=index === 0
+                              )
+                                span= lang('WISHLIST_MOVE_ITEM_TOP') 
+                                i.fas.fa-angle-double-up
 
-                        form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/move/bottom/${item.id}`)
-                          button.button.dropdown-item.is-text(
-                            type='submit',
-                            disabled=index === items.length - 1
-                          )
-                            span= lang('WISHLIST_MOVE_ITEM_BOTTOM') 
-                            i.fas.fa-angle-double-down
-                      
-                      hr.dropdown-divider
-                      if !archived
-                        form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/archive/${item.id}`)
-                          button.button.dropdown-item.is-text.has-text-danger(
-                            type='submit'
-                          )
-                            span= lang('WISHLIST_ARCHIVE') 
-                            i.fas.fa-archive
-                      else
-                        form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/restore/${item.id}`)
-                          button.button.dropdown-item.is-text.has-text-danger(
-                            type='submit'
-                          )
-                            span= lang('WISHLIST_RESTORE') 
-                            i.fas.fa-restore
+                            form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/move/bottom/${item.id}`)
+                              button.button.dropdown-item.is-text(
+                                type='submit',
+                                disabled=index === items.length - 1
+                              )
+                                span= lang('WISHLIST_MOVE_ITEM_BOTTOM') 
+                                i.fas.fa-angle-double-down
+
+                        if movableItemIds.has(item.id)
+                          .dropdown-item
+                            +moveToListForm(item, true)
+                        
+                        if canManageWishlistItems
+                          hr.dropdown-divider
+                          if !archived
+                            form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/archive/${item.id}`)
+                              button.button.dropdown-item.is-text.has-text-danger(
+                                type='submit'
+                              )
+                                span= lang('WISHLIST_ARCHIVE') 
+                                i.fas.fa-archive
+                          else
+                            form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/restore/${item.id}`)
+                              button.button.dropdown-item.is-text.has-text-danger(
+                                type='submit'
+                              )
+                                span= lang('WISHLIST_RESTORE') 
+                                i.fas.fa-restore
                   
 
 mixin wishlistBox(items, archived)
@@ -205,7 +228,7 @@ mixin wishlistBox(items, archived)
               .field.inline
                 .control.inline
                   input.inline.button(type='submit' value=lang('WISHLIST_UNPLEDGE'))
-          if req.user._id === req.params.user || (req.user.admin && _CC.config.adminCanEditAllWishlists)
+          if canManageWishlistItems
             form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/remove/${item.id}`, onsubmit=`return confirm("${lang('WISHLIST_DELETE_CONFIRM')}")`)
               .field.inline
                 .control.inline
@@ -239,6 +262,7 @@ mixin wishlistBox(items, archived)
                 .field.inline
                   .control.inline
                     input.inline.button.is-success(type='submit' value=lang('WISHLIST_RESTORE'))
+          +moveToListForm(item, false)
 
 block title
   h1
@@ -429,7 +453,7 @@ block content
                 .field.inline
                   .control.inline
                     input.inline.button(type='submit' value=lang('WISHLIST_UNPLEDGE'))
-            if req.user._id === req.params.user || (req.user.admin && _CC.config.adminCanEditAllWishlists)
+            if canManageWishlistItems
               form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/remove/${item.id}`, onsubmit=`return confirm("${lang('WISHLIST_DELETE_CONFIRM')}")`)
                 .field.inline
                   .control.inline
@@ -463,6 +487,7 @@ block content
                   .field.inline
                     .control.inline
                       input.inline.button.is-success(type='submit' value=lang('WISHLIST_RESTORE'))
+            +moveToListForm(item, false)
 
   if !canSuggest
     .notification.is-info= lang('WISHLIST_SUGGESTIONS_DISABLED')

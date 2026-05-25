@@ -253,11 +253,18 @@ export const strings = {
   WISHLIST_MOVE_BOTTOM: 'Move Bottom',
   WISHLIST_MOVE_GUARD: 'Not correct user',
   WISHLIST_MOVE_INVALID: 'Invalid move',
+  WISHLIST_MOVE_COLLISION:
+    'The destination wishlist already has an item with this id.',
+  WISHLIST_MOVE_DESTINATION_INVALID: 'Invalid destination wishlist.',
   WISHLIST_MOVE_ITEM_DOWN: 'Move Item Down',
   WISHLIST_MOVE_ITEM_BOTTOM: 'Move Item Bottom',
   WISHLIST_MOVE_ITEM_TOP: 'Move Item Top',
   WISHLIST_MOVE_ITEM_UP: 'Move Item Up',
   WISHLIST_MOVE_SUCCESS: 'Successfully moved item!',
+  WISHLIST_MOVE_TO_LIST: 'Move to list',
+  WISHLIST_MOVE_TO_LIST_GUARD:
+    'You are not allowed to move this item to another wishlist.',
+  WISHLIST_MOVE_TO_LIST_SUCCESS: (name) => `Moved item to ${name}.`,
   WISHLIST_MOVE_TOP: 'Move Top',
   WISHLIST_MOVE_UNKNOWN_DIRECTION: 'Unknown direction',
   WISHLIST_MOVE_UP: 'Move Up',
