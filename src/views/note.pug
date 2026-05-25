@@ -2,8 +2,8 @@ extends layout.pug
 
 block content
   a(href='..') <i class="fas fa-arrow-left"></i> #{lang('NOTE_BACK', req.params.user)}
-  form(id='refreshform', method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/refresh/${req.params.id}`)
-  form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/note/${req.params.id}`)
+  form(id='refreshform', method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/refresh/${req.params.id}`)
+  form.inline(method='POST', action=`${_CC.config.base}wishlist/${req.params.user}/${wishlist.id}/note/${req.params.id}`)
     .columns
       .column
         .field

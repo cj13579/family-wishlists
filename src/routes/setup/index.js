@@ -17,26 +17,27 @@ export default function ({ db, ensurePfp }) {
     const dbInfo = await db.info()
     if (dbInfo.doc_count === 0) {
       const username = req.body.adminUsername.trim()
-      await new Promise((resolve, _reject) => {
+      const adminPasswordHash = await new Promise((resolve, _reject) => {
         bcrypt.hash(
           req.body.adminPassword,
           null,
           null,
           (err, adminPasswordHash) => {
             if (err) throw err
-            db.put({
-              _id: username,
-              password: adminPasswordHash,
-              admin: true,
-              wishlist: [],
-              oauthConnections: {},
-              pledgeOnly: false,
-            })
-            resolve()
+            resolve(adminPasswordHash)
           },
         )
       })
+      await db.put({
+        _id: username,
+        password: adminPasswordHash,
+        admin: true,
+        wishlist: [],
+        oauthConnections: {},
+        pledgeOnly: false,
+      })
       await ensurePfp(username)
+      await _CC.wishlistManager.create({ ownerUserId: username, name: 'Wishlist' })
     }
 
     res.redirect('/')

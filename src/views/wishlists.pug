@@ -1,16 +1,16 @@
 extends layout.pug
 
-mixin wishlistDetails(wishlist, onlyShowAddedByUser)
+mixin wishlistDetails(wishlist, hidePledgeState)
   .wishlist-dropdown-container.wishlist-dropdown-container-unloaded
     button.wishlist-dropdown-button.button.is-rounded
       span.icon.is-small
         i.fas.fa-chevron-left
         i.fas.fa-chevron-down
     ul.wishlist-dropdown
-      for item in wishlist
-        if (!item.archived && onlyShowAddedByUser === undefined) || item.addedBy === onlyShowAddedByUser
+      for item in wishlist.items
+        if !item.archived
           li
-            if item.pledgedBy && !onlyShowAddedByUser
+            if item.pledgedBy && !hidePledgeState
               strike= item.name
             else
               = item.name
@@ -34,7 +34,6 @@ block content
     .wishlist-dropdown-container-active > .wishlist-dropdown {
       display: block;
     }
-    
     .wishlist-dropdown-container .fa-chevron-left {
       display: inline-block;
     }
@@ -51,35 +50,74 @@ block content
   if _CC.config.customHtml.wishlists
     div!= _CC.config.customHtml.wishlists
 
+  if canCreateWishlist
+    #createWishlistModal.modal(class=createWishlistErrors.length ? 'is-active' : '')
+      .modal-background(data-create-wishlist-close)
+      .modal-card
+        header.modal-card-head
+          p.modal-card-title= lang('WISHLIST_CREATE')
+          button.delete(type='button', aria-label='close', data-create-wishlist-close)
+        section.modal-card-body
+          if createWishlistErrors.length
+            each error in createWishlistErrors
+              p.has-text-danger= (error.toString().startsWith('[object ') ? JSON.stringify(error) : error.toString())
+          form#createWishlistForm(action=`${_CC.config.base}wishlist/${req.user._id}/create`, method='POST')
+            .field
+              label.label= lang('WISHLIST_NAME')
+              .control
+                input#createWishlistName.input(type='text', name='name', value=createWishlistForm.name, maxlength='256', required)
+            .field
+              label.label= lang('WISHLIST_DESCRIPTION')
+              .control
+                textarea.textarea(name='description')= createWishlistForm.description
+            .field
+              label.label= lang('WISHLIST_VISIBILITY')
+              .control
+                .select
+                  select(name='visibility')
+                    option(value='public', selected=createWishlistForm.visibility !== 'private')= lang('WISHLIST_PUBLIC')
+                    option(value='private', selected=createWishlistForm.visibility === 'private')= lang('WISHLIST_PRIVATE')
+        footer.modal-card-foot
+          button.button.is-primary(type='submit', form='createWishlistForm')
+            span.icon
+              i.fas.fa-plus
+            span= lang('WISHLIST_CREATE')
+
   ul.noStyle.noLeftMargin
-    if req.user._id !== '_CCUNKNOWN' && !req.user.pledgeOnly
-      li
-        .box
-          a(href=`${_CC.config.base}wishlist/${req.user._id}`)
+    each user in users
+      - const ownerWishlists = wishlistsByOwner.get(user.id) || []
+      - const userDisplayName = `${user.doc.displayName || ''}`.trim() || user.id
+      if (ownerWishlists.length > 0 || (canCreateWishlist && user.id === req.user._id)) && !user.doc.pledgeOnly
+        li
+          .box
             .columns.is-mobile
               if config.pfp
                 .column.is-1(style='overflow: hidden; padding: 0 0.5rem 0 0;')
                   figure.image.is-square.is-fullwidth.is-marginless(style='display: inline-block;')
-                    img.is-rounded.is-fullwidth(src=_CC.getUrlForPfp(req.user.pfp), style='object-fit: cover;')
+                    img.is-rounded.is-fullwidth(src=_CC.getUrlForPfp(user.doc.pfp), style='object-fit: cover;')
               .column
-                span
-                  span=lang('WISHLISTS_COUNTS_SELF', req.user._id)
-                  progress.progress(value=1, max=1)
-          +wishlistDetails(req.user.wishlist, req.user._id)
-    each user in users
-      if req.user._id !== user.id && !user.doc.pledgeOnly
-        li
-          .box
-            a(href=`${_CC.config.base}wishlist/${user.id}`)
-              .columns.is-mobile
-                if config.pfp
-                  .column.is-1(style='overflow: hidden; padding: 0 0.5rem 0 0;')
-                    figure.image.is-square.is-fullwidth.is-marginless(style='display: inline-block;')
-                      img.is-rounded.is-fullwidth(src=_CC.getUrlForPfp(user.doc.pfp), style='object-fit: cover;')
-                .column
-                  span= lang('WISHLISTS_COUNTS', user.id, totals(user.doc.wishlist).pledged, totals(user.doc.wishlist).active)
-                  progress.progress.is-info(value=totals(user.doc.wishlist).pledged, max=totals(user.doc.wishlist).active)
-            +wishlistDetails(user.doc.wishlist)
+                .level.is-mobile
+                  .level-left
+                    .level-item
+                      h2.title.is-5= userDisplayName
+                  if canCreateWishlist && user.id === req.user._id
+                    .level-right
+                      .level-item
+                        button.button.is-primary(type='button', data-create-wishlist-open)
+                          span.icon
+                            i.fas.fa-plus
+                          span= lang('WISHLIST_CREATE')
+                each wishlist in ownerWishlists
+                  - const wishlistTotals = totals(wishlist)
+                  - const wishlistLabel = `${wishlist.name}${wishlist.visibility === 'private' ? ' 🔒' : ''}${wishlist.archivedAt ? ` (${lang('WISHLIST_ARCHIVED')})` : ''}`
+                  - const isOwnWishlist = wishlist.ownerUserId === req.user._id
+                  a.is-block(href=`${_CC.config.base}wishlist/${wishlist.ownerUserId}/${wishlist.id}`)
+                    if isOwnWishlist
+                      span= lang('WISHLISTS_COUNTS_SELF', wishlistLabel, wishlistTotals.active)
+                    else
+                      span= lang('WISHLISTS_COUNTS', wishlistLabel, wishlistTotals.pledged, wishlistTotals.active)
+                      progress.progress.is-info(value=wishlistTotals.pledged, max=wishlistTotals.active || 1)
+                  +wishlistDetails(wishlist, isOwnWishlist)
   script.
     document.querySelectorAll('.wishlist-dropdown-button')
       .forEach(button => {
@@ -89,3 +127,21 @@ block content
       })
     document.querySelectorAll('.wishlist-dropdown-container-unloaded')
       .forEach(container => container.classList.remove('wishlist-dropdown-container-unloaded'))
+    const createWishlistModal = document.getElementById('createWishlistModal')
+    const createWishlistName = document.getElementById('createWishlistName')
+    const openCreateWishlistModal = () => {
+      if (!createWishlistModal) return
+      createWishlistModal.classList.add('is-active')
+      createWishlistName?.focus()
+    }
+    const closeCreateWishlistModal = () => {
+      createWishlistModal?.classList.remove('is-active')
+    }
+    document.querySelectorAll('[data-create-wishlist-open]')
+      .forEach(button => button.addEventListener('click', openCreateWishlistModal))
+    document.querySelectorAll('[data-create-wishlist-close]')
+      .forEach(button => button.addEventListener('click', closeCreateWishlistModal))
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeCreateWishlistModal()
+    })
+    if (createWishlistModal?.classList.contains('is-active')) createWishlistName?.focus()

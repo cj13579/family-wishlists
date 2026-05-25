@@ -204,7 +204,7 @@ export const strings = {
   WISHLIST_URL_LABEL: `Elementlenke eller navn (<a href="${_CC.config.base}supported-sites">Støttede nettsteder</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: 'Elementlenke eller navn er påkrevd',
-  WISHLISTS_COUNTS_SELF: (name) => `${name}: ???/???`,
+  WISHLISTS_COUNTS_SELF: (name, total) => `${name}: ???/${total}`,
   WISHLISTS_COUNTS: (name, pledged, total) => `${name}: ${pledged}/${total}`,
-  WISHLISTS_TITLE: `${_CC.config.siteTitle} - Ønskeliste`,
+  WISHLISTS_TITLE: `Ønskeliste`,
 } as const

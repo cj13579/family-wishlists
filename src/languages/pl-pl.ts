@@ -250,9 +250,9 @@ export const strings = {
   WISHLIST_URL_LABEL: `URL lub Nazwa Prezentu (<a href="${_CC.config.base}supported-sites">Wspierane Strony</a>)`,
   WISHLIST_URL_PLACEHOLDER: 'https://www.amazon.com/dp/B00ZV9RDKK',
   WISHLIST_URL_REQUIRED: 'URL lub Nazwa są wymagane',
-  WISHLISTS_COUNTS_SELF: (name) => `${name}: ???/???`,
+  WISHLISTS_COUNTS_SELF: (name, total) => `${name}: ???/${total}`,
   WISHLISTS_COUNTS: (name, pledged, total) => `${name}: ${pledged}/${total}`,
-  WISHLISTS_TITLE: `${_CC.config.siteTitle} - Listy Życzeń`,
+  WISHLISTS_TITLE: `Listy Życzeń`,
   YES: 'Tak',
   NO: 'Nie',
 } as const
