@@ -1,3 +1,5 @@
+import { resolveTheme } from '../themes.js'
+
 const config = {
   dbPrefix: process.env.DB_PREFIX || 'dbs/',
   defaultFailureRedirect: process.env.DEFAULT_FAILURE_REDIRECT || '/login',
@@ -14,7 +16,7 @@ const config = {
     process.env.TRUST_PROXY === 'true'
       ? true
       : process.env.TRUST_PROXY || 'loopback',
-  bulmaswatch: (process.env.BULMASWATCH || 'default').toLowerCase(),
+  bulmaswatch: resolveTheme(process.env.BULMASWATCH?.toLowerCase()),
   pfp: process.env.PFP !== 'false',
   language: process.env.LANGUAGE?.toLowerCase().replace('_', '-') || 'en-us',
   guestPassword: process.env.GUEST_PASSWORD,

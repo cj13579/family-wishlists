@@ -1,4 +1,5 @@
 import verifyAuth from '../../middlewares/verifyAuth.js'
+import { isValidTheme } from '../../themes.js'
 import fileUpload from 'express-fileupload'
 import bcrypt from 'bcrypt-nodejs'
 import express from 'express'
@@ -22,6 +23,21 @@ export default function ({ db, ensurePfp }) {
     req.user.displayName = displayName
     await db.put(req.user)
     req.flash('success', _CC.lang('PROFILE_DISPLAY_NAME_SUCCESS'))
+    res.redirect('/profile')
+  })
+
+  router.post('/theme', verifyAuth(), async (req, res) => {
+    const theme = `${req.body.theme ?? ''}`
+    if (theme === '') {
+      delete req.user.theme
+    } else if (isValidTheme(theme)) {
+      req.user.theme = theme
+    } else {
+      req.flash('error', _CC.lang('PROFILE_THEME_INVALID'))
+      return res.redirect('/profile')
+    }
+    await db.put(req.user)
+    req.flash('success', _CC.lang('PROFILE_THEME_SUCCESS'))
     res.redirect('/profile')
   })
 

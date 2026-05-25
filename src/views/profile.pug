@@ -32,6 +32,25 @@ mixin displayNameForm()
             i.fas.fa-save
           span= lang('PROFILE_DISPLAY_NAME_SAVE')
 
+mixin themeForm()
+  form(action=`${_CC.config.base}profile/theme`, method='POST')
+    .field
+      label.label= lang('PROFILE_THEME')
+      .control.has-icons-left
+        .select
+          select(name='theme')
+            option(value='', selected=selectedTheme === '')= lang('PROFILE_THEME_DEFAULT', currentTheme)
+            each theme in bulmaswatchThemes
+              option(value=theme.key, selected=selectedTheme === theme.key)= theme.name
+        span.icon.is-small.is-left
+          i.fas.fa-palette
+    .field
+      .control
+        button.button.is-primary(type='submit')
+          span.icon
+            i.fas.fa-save
+          span= lang('PROFILE_THEME_SAVE')
+
 block content
   if config.pfp
     h2= lang('PROFILE_HEADER')
@@ -87,6 +106,10 @@ block content
           +sharedInfoProp('coatSize', 'PROFILE_COAT_SIZE')
           +sharedInfoProp('hatSize', 'PROFILE_HAT_SIZE')
           +sharedInfoProp('phoneModel', 'PROFILE_PHONE_MODEL')
+
+  h2= lang('PROFILE_APPEARANCE')
+  .box
+    +themeForm()
 
   h2= lang('PROFILE_SECURITY')
   a.button.is-primary(href=`${_CC.config.base}profile/password`)
