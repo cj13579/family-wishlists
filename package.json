@@ -1,6 +1,6 @@
 {
   "name": "family-wishlists",
-  "version": "1.41.0",
+  "version": "1.42.0",
   "description": "Wishlists for families, friends, and colleagues.",
   "type": "module",
   "main": "built/index.js",
