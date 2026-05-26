@@ -1,11 +1,12 @@
 # Multiple Wishlists per User
 
 ## Goal
+
 The purpose of this feature is to allow users to have multiple wishlists.
 
 ## Context
-At the moment there is a one-to-one relationship between users and wishlists. This means that a user must stick everything on one list. This isn't always appropriate. For example, a user might want some specific things for their birthday, some things for Christmas, and others for an upcoming vacation. In some instances, the user may want for their wishlist to be a private list, only visible to themselves or a select number of other users.
 
+At the moment there is a one-to-one relationship between users and wishlists. This means that a user must stick everything on one list. This isn't always appropriate. For example, a user might want some specific things for their birthday, some things for Christmas, and others for an upcoming vacation. In some instances, the user may want for their wishlist to be a private list, only visible to themselves or a select number of other users.
 
 ## Definitions
 
@@ -14,6 +15,7 @@ At the moment there is a one-to-one relationship between users and wishlists. Th
 - Archived Wishlist: A hidden but recoverable wishlist
 
 ## Constraints
+
 - Bulma styling only
 - No client framework
 - Upgrades to the database must be automatic when starting a new version
@@ -29,6 +31,7 @@ At the moment there is a one-to-one relationship between users and wishlists. Th
 ## Data Model
 
 A wishlist should contain:
+
 - id
 - ownerUserId
 - name
@@ -45,9 +48,11 @@ Migration must create exactly one default wishlist for each existing user. This 
 A wishlist is considered archived when the "archivedAt" value is not `null`.
 
 Current state:
+
 - Wishlist items are embedded within the user document.
 
 Desired state:
+
 - Wishlist items remain embedded within wishlist documents.
 
 Wishlist items remain embedded objects within the wishlist document and retain stable item ids that are globally unique.
@@ -55,6 +60,7 @@ Wishlist items remain embedded objects within the wishlist document and retain s
 Wishlist ids must be stable and unique.
 
 ## Acceptance Criteria
+
 - Users must be able to create new wishlists themselves.
 - A user can only create a wishlist for themselves
 - Other users, unless suggestions are disabled, can add items to all wishlists that they can see
@@ -72,7 +78,6 @@ Wishlist ids must be stable and unique.
 - Wishlists should be ordered by: default list first, then creation date descending.
 - Existing wishlist items must be migrated intact, including suggestions and pledge state.
 
-
 ## Non-Functional Requirements
 
 - Existing wishlist functionality must remain backward compatible
@@ -87,7 +92,6 @@ Wishlist ids must be stable and unique.
 - The default wishlist cannot be deleted until another wishlist is promoted to default
 - Wishlist migrations should log progress and failures clearly.
 - Migrated default wishlists should be named "Wishlist" unless a better existing display name is available.
-
 
 ## Routing Expectations
 
@@ -104,7 +108,6 @@ New routes for viewing wishlists will be /wishlist/:userId/:wishlistId
 | Other Authenticated Users | Public Only  | No            | Public Only     |
 | Anonymous Users           | Configurable | No            | Configurable    |
 
-
 ## UX Expectations
 
 - Users should see a list selector when viewing their own wishlists
@@ -114,6 +117,7 @@ New routes for viewing wishlists will be /wishlist/:userId/:wishlistId
 - Existing wishlist URLs should redirect to the user's default wishlist where possible.
 
 Archived wishlists:
+
 - Do not appear in standard wishlist navigation or listing views
 - Remain accessible to owners
 - Preserve all items and suggestions
@@ -122,6 +126,7 @@ Archived wishlists:
 - Are read-only
 
 Deleted wishlists:
+
 - Are permanently removed
 - Remove all associated wishlist items
 - Cannot be restored
@@ -131,12 +136,14 @@ Wishlist visibility determines who can see a wishlist. It does not enable sugges
 ## Migration Rollback Expectations
 
 If migration fails:
+
 - Existing wishlist data must remain intact
 - The application must not start in a partially migrated state
 
 ## Out of Scope
 
 The following are not included in this feature:
+
 - Shared ownership
 - Collaborative editing
 - Nested wishlists
@@ -149,6 +156,7 @@ The following are not included in this feature:
 ## Implementation Guidance
 
 Preferred implementation order:
+
 1. Database migration
 2. Wishlist document model
 3. Authorization layer updates
@@ -156,4 +164,3 @@ Preferred implementation order:
 5. Wishlist selector UI
 6. Wishlist creation UI
 7. Archive/delete flows
-

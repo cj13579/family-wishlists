@@ -364,15 +364,7 @@ Wishlist item pattern:
 
 ```js
 {
-  id,
-  name,
-  url,
-  price,
-  image,
-  note,
-  addedBy,
-  pledgedBy,
-  archived
+  ;(id, name, url, price, image, note, addedBy, pledgedBy, archived)
 }
 ```
 

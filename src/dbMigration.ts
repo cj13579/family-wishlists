@@ -65,7 +65,9 @@ async function usersToWishlistDocs() {
     }
 
     const wishlistIds = userWishlists.map((wishlist) => wishlist.id)
-    if (JSON.stringify(user.wishlistIds ?? []) !== JSON.stringify(wishlistIds)) {
+    if (
+      JSON.stringify(user.wishlistIds ?? []) !== JSON.stringify(wishlistIds)
+    ) {
       user.wishlistIds = wishlistIds
       changedUser = true
     }
@@ -88,7 +90,9 @@ async function usersToWishlistDocs() {
   }
 
   if (writes.length > 0) {
-    console.log(`Migrating users to wishlist documents (${writes.length} writes)`)
+    console.log(
+      `Migrating users to wishlist documents (${writes.length} writes)`,
+    )
     const result = await _CC.usersDb.bulkDocs(writes)
     const failures = result.filter((row) => row.error)
     if (failures.length > 0) {

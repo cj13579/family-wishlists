@@ -35,7 +35,8 @@ export default function (db) {
 
   async function getUserRows() {
     return (await db.allDocs({ include_docs: true })).rows.filter(
-      (row) => row.doc.type !== 'wishlist' && !row.doc._id?.startsWith('_design/'),
+      (row) =>
+        row.doc.type !== 'wishlist' && !row.doc._id?.startsWith('_design/'),
     )
   }
 
@@ -95,8 +96,7 @@ export default function (db) {
       users,
       wishlistsByOwner,
       totals,
-      canCreateWishlist:
-        req.user._id !== '_CCUNKNOWN' && !req.user.pledgeOnly,
+      canCreateWishlist: req.user._id !== '_CCUNKNOWN' && !req.user.pledgeOnly,
       createWishlistErrors: req.flash('createWishlistError'),
       createWishlistForm: {
         name: req.flash('createWishlistName')[0] ?? 'Wishlist',
@@ -134,7 +134,10 @@ export default function (db) {
       const defaultWishlistId = await wishlistManager.getDefaultWishlistId(
         req.params.user,
       )
-      const wishlist = await wishlistManager.get(req.params.user, defaultWishlistId)
+      const wishlist = await wishlistManager.get(
+        req.params.user,
+        defaultWishlistId,
+      )
       if (!wishlistManager.canViewDoc(wishlist.doc, req.user)) {
         throw new Error(_CC.lang('WISHLIST_FETCH_FAIL'))
       }
@@ -160,10 +163,29 @@ export default function (db) {
         ownerName,
         wishlist.doc.name,
       )
-      const ownerWishlists = await wishlistManager.listForOwner(req.params.user, {
-        viewer: req.user,
-        includeArchived: wishlistManager.canEditDoc(wishlist.doc, req.user),
-      })
+      const ownerWishlists = await wishlistManager.listForOwner(
+        req.params.user,
+        {
+          viewer: req.user,
+          includeArchived: wishlistManager.canEditDoc(wishlist.doc, req.user),
+        },
+      )
+      const activeDestinationWishlists = ownerWishlists.filter(
+        (list) => !list.archivedAt && list.id !== wishlist.doc.id,
+      )
+      const moveDestinationWishlists = activeDestinationWishlists.filter(
+        (list) =>
+          items.some((item) => wishlist.canMoveItemToDoc(item, list, req.user)),
+      )
+      const movableItemIds = new Set(
+        items
+          .filter((item) =>
+            moveDestinationWishlists.some((list) =>
+              wishlist.canMoveItemToDoc(item, list, req.user),
+            ),
+          )
+          .map((item) => item.id),
+      )
 
       const compiledNotes = {}
       if (_CC.config.wishlist.note.markdown) {
@@ -183,38 +205,48 @@ export default function (db) {
         sharedInfo: wishlistOwner.info ?? {},
         canEditWishlist: wishlistManager.canEditDoc(wishlist.doc, req.user),
         canSuggest: wishlistManager.canSuggestDoc(wishlist.doc, req.user),
+        canManageWishlistItems:
+          req.user._id === req.params.user ||
+          (req.user.admin && _CC.config.adminCanEditAllWishlists),
+        moveDestinationWishlists,
+        movableItemIds,
       })
     },
   )
 
-  router.post('/:user/:wishlistId', publicRoute(), loadWishlist, async (req, res) => {
-    try {
-      if (!wishlistManager.canSuggestDoc(req.wishlist.doc, req.user)) {
-        throw new Error(_CC.lang('WISHLIST_SUGGEST_GUARD'))
+  router.post(
+    '/:user/:wishlistId',
+    publicRoute(),
+    loadWishlist,
+    async (req, res) => {
+      try {
+        if (!wishlistManager.canSuggestDoc(req.wishlist.doc, req.user)) {
+          throw new Error(_CC.lang('WISHLIST_SUGGEST_GUARD'))
+        }
+
+        const { nonFatalErrors } = await req.wishlist.add({
+          itemUrlOrName: req.body.itemUrlOrName,
+          suggest: req.body.suggest,
+          note: req.body.note,
+          addedBy: req.user._id,
+        })
+
+        for (const error of nonFatalErrors) {
+          req.flash('error', error)
+        }
+
+        req.flash(
+          'success',
+          req.user._id === req.params.user
+            ? _CC.lang('WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST')
+            : _CC.lang('WISHLIST_PLEDGED_ITEM_FOR_USER', req.params.user),
+        )
+      } catch (error) {
+        req.flash('error', `${error}`)
       }
-
-      const { nonFatalErrors } = await req.wishlist.add({
-        itemUrlOrName: req.body.itemUrlOrName,
-        suggest: req.body.suggest,
-        note: req.body.note,
-        addedBy: req.user._id,
-      })
-
-      for (const error of nonFatalErrors) {
-        req.flash('error', error)
-      }
-
-      req.flash(
-        'success',
-        req.user._id === req.params.user
-          ? _CC.lang('WISHLIST_ADDED_ITEM_TO_OWN_WISHLIST')
-          : _CC.lang('WISHLIST_PLEDGED_ITEM_FOR_USER', req.params.user),
-      )
-    } catch (error) {
-      req.flash('error', `${error}`)
-    }
-    res.redirect(wishlistUrl(req.wishlist.doc))
-  })
+      res.redirect(wishlistUrl(req.wishlist.doc))
+    },
+  )
 
   router.post(
     '/:user/:wishlistId/settings',
@@ -382,6 +414,30 @@ export default function (db) {
       }
 
       res.redirect(wishlistUrl(req.wishlist.doc))
+    },
+  )
+
+  router.post(
+    '/:user/:wishlistId/move-to-list/:itemId',
+    verifyAuth(),
+    loadWishlist,
+    async (req, res) => {
+      try {
+        const destinationDoc = await req.wishlist.moveItemToWishlist(
+          req.params.itemId,
+          req.body.destinationWishlistId,
+          req.user,
+        )
+
+        req.flash(
+          'success',
+          _CC.lang('WISHLIST_MOVE_TO_LIST_SUCCESS', destinationDoc.name),
+        )
+        res.redirect(wishlistUrl(destinationDoc))
+      } catch (error) {
+        req.flash('error', `${error}`)
+        res.redirect(wishlistUrl(req.wishlist.doc))
+      }
     },
   )
 

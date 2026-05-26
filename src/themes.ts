@@ -5,16 +5,20 @@ const require = createRequire(import.meta.url)
 const themesPath = require.resolve('bulmaswatch/api/themes.json')
 const themesJson = JSON.parse(await fs.readFile(themesPath, 'utf-8'))
 
-export const bulmaswatchThemes = themesJson.themes.map((theme) => {
-  const key = theme.css.match(/\/([^/]+)\/bulmaswatch\.min\.css$/)?.[1]
-  return {
-    key,
-    name: theme.name,
-  }
-}).filter((theme) => theme.key)
+export const bulmaswatchThemes = themesJson.themes
+  .map((theme) => {
+    const key = theme.css.match(/\/([^/]+)\/bulmaswatch\.min\.css$/)?.[1]
+    return {
+      key,
+      name: theme.name,
+    }
+  })
+  .filter((theme) => theme.key)
 
 export function isValidTheme(theme) {
-  return bulmaswatchThemes.some((availableTheme) => availableTheme.key === theme)
+  return bulmaswatchThemes.some(
+    (availableTheme) => availableTheme.key === theme,
+  )
 }
 
 export function resolveTheme(theme, fallback = 'light') {

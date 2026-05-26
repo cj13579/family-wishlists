@@ -1,9 +1,11 @@
 # Multi Wishlist UX Polish
 
 ## Goal
+
 Move the "Create Wishlist" section into a modal that appears when a user clicks a "Create Wishlist" button.
 
 ## Constraints
+
 - Bulma styling only
 - No client framework
 

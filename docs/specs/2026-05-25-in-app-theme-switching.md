@@ -46,7 +46,7 @@ Instead, maintain a local cached/generated list of themes from the Bulmaswatch A
 
 ```js
 {
-  theme: "darkly"
+  theme: 'darkly'
 }
 ```
 
