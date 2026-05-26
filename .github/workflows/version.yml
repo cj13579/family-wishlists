@@ -13,6 +13,9 @@ on:
       - '.vscode/*'
       - '.gitignore'
       - 'AGENTS.md'
+      - 'screenshots/**'
+      - '.agents/**'
+      - '.codex/**'
 
 jobs:
   version-app:
