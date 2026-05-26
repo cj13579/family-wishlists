@@ -1,7 +1,8 @@
-import { exec } from 'child-process-promise'
-import { spawn } from 'child_process'
+import { exec as execCallback, spawn } from 'child_process'
+import { promisify } from 'util'
 
 const PACKAGENAME = 'get-product-name'
+const exec = promisify(execCallback)
 
 async function isOutdated() {
   const command = `npm outdated ${PACKAGENAME} --json || true`
