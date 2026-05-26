@@ -162,7 +162,7 @@ Lint/format:
 npm run lint
 ```
 
-Important: `npm run lint` runs ESLint and `prettier . --write`, so it may rewrite many files. Prefer targeted checks during small fixes unless formatting churn is intended.
+Important: `npm run lint` runs ESLint and `prettier . --write`, so it may rewrite files beyond the lines directly edited. Agents must still run `npm run lint` before completing code or documentation changes, then inspect `git diff` afterward and call out any formatting-only churn.
 
 Tests:
 
@@ -441,7 +441,7 @@ Automated testing pattern unclear from repository inspection. `npm test` intenti
 Minimum verification for changes:
 
 - Run `npm run build`.
-- Run targeted linting if practical; be aware `npm run lint` writes formatting changes.
+- Run `npm run lint`. This is required before completing work so ESLint and Prettier enforce consistent code and document style.
 - Smoke-test the changed flow locally with an isolated `DB_PREFIX` under `/tmp`.
 - For auth/session changes, verify:
   - setup flow
@@ -559,7 +559,8 @@ Planning changes:
 
 Verification before completion:
 
-- At minimum, run `npm run build` for code changes.
+- At minimum, run `npm run build` and `npm run lint` for code changes.
+- Run `npm run lint` for documentation-only changes too, because Prettier owns repository document style.
 - Run focused smoke checks for auth, wishlist, migration, or UI changes.
 - State clearly if automated tests are unavailable or not run.
 - Check `git diff` and ensure unrelated user changes were not modified.
@@ -654,6 +655,7 @@ Example: Add a new wishlist visibility option.
   - deployment configuration
 - Review readiness checklist:
   - `npm run build` passes
+  - `npm run lint` passes
   - relevant smoke flow verified
   - no unrelated files changed
   - old data shape considered
