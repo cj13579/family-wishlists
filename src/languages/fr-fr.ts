@@ -259,4 +259,87 @@ export const strings = {
   WISHLISTS_TITLE: `Listes d'envies`,
   YES: 'Oui',
   NO: 'Non',
+  ADMIN_SETTINGS_USERS_ADD_PLEDGE_ONLY:
+    "S'engager uniquement en tant qu'utilisateur ?",
+  ADMIN_USER_EDIT_PLEDGE_ONLY: 'Engagement uniquement',
+  ADMIN_USER_EDIT_PLEDGE_ONLY_BUTTON: "Changer l'engagement uniquement",
+  ADMIN_SETTINGS_TABLE_PLEDGE_ONLY: 'Engagement uniquement',
+  ADMIN_USER_EDIT_DISPLAY_NAME: "Nom d'affichage",
+  ADMIN_USER_EDIT_DISPLAY_NAME_SAVE: "Enregistrer le nom d'affichage",
+  ADMIN_USER_EDIT_DISPLAY_NAME_SUCCESS: "Nom d'affichage modifié !",
+  ADMIN_USER_EDIT_DISPLAY_NAME_TOO_LONG:
+    'Le nom d’affichage doit comporter 256 caractères maximum.',
+  LOGIN_SSO_CREATED_USER: (username) =>
+    `Félicitations, ${username} ! Vous avez été ajouté et automatiquement connecté !`,
+  PROFILE_APPEARANCE: 'Apparence',
+  PROFILE_DISPLAY_NAME: "Nom d'affichage",
+  PROFILE_DISPLAY_NAME_SAVE: "Enregistrer le nom d'affichage",
+  PROFILE_DISPLAY_NAME_SUCCESS: "Nom d'affichage modifié !",
+  PROFILE_DISPLAY_NAME_TOO_LONG:
+    'Le nom d’affichage doit comporter 256 caractères maximum.',
+  PROFILE_THEME: 'Thème',
+  PROFILE_THEME_DEFAULT: (theme) =>
+    `Utiliser la valeur par défaut de l'application (${theme})`,
+  PROFILE_THEME_INVALID: "Le thème sélectionné n'est pas disponible.",
+  PROFILE_THEME_SAVE: 'Enregistrer le thème',
+  PROFILE_THEME_SUCCESS: 'Thème mis à jour !',
+  WISHLIST_ALLOWED_USERS: 'Utilisateurs autorisés',
+  WISHLIST_ALLOWED_USERS_CANCEL: 'Annuler',
+  WISHLIST_ALLOWED_USERS_CLOSE: 'Fermer les utilisateurs autorisés',
+  WISHLIST_ALLOWED_USERS_EMPTY: 'Aucun utilisateur autorisé sélectionné',
+  WISHLIST_ALLOWED_USERS_HELP:
+    'Les listes de souhaits privées sont visibles par vous, les administrateurs et les utilisateurs autorisés.',
+  WISHLIST_ALLOWED_USERS_NO_RESULTS: 'Aucun utilisateur trouvé',
+  WISHLIST_ALLOWED_USERS_OPEN: 'Ouvrir les utilisateurs autorisés',
+  WISHLIST_ALLOWED_USERS_SAVE: 'Sauvegarder',
+  WISHLIST_ALLOWED_USERS_SEARCH: 'Rechercher des utilisateurs',
+  WISHLIST_ALLOWED_USERS_SEARCH_PLACEHOLDER: 'Rechercher des utilisateurs...',
+  WISHLIST_ALLOWED_USERS_SELECTED: 'Utilisateurs sélectionnés',
+  WISHLIST_ARCHIVED: 'archivé',
+  WISHLIST_ARCHIVED_READ_ONLY:
+    'Les listes de souhaits archivées sont en lecture seule.',
+  WISHLIST_CREATE: 'Créer une liste de souhaits',
+  WISHLIST_CREATED: 'Liste de souhaits créée.',
+  WISHLIST_CREATE_GUARD:
+    'Vous ne pouvez créer des listes de souhaits que pour vous-même.',
+  WISHLIST_DELETE_LIST_CONFIRM:
+    'Êtes-vous sûr de vouloir supprimer définitivement cette liste de souhaits et tous ses éléments ?',
+  WISHLIST_DELETE_SUCCESS: 'Liste de souhaits supprimée avec succès.',
+  WISHLIST_DEFAULT_DELETE_GUARD:
+    'La liste de souhaits par défaut ne peut pas être archivée ou supprimée.',
+  WISHLIST_DESCRIPTION: 'Description',
+  WISHLIST_EDIT_GUARD:
+    "Vous n'êtes pas autorisé à modifier cette liste de souhaits.",
+  WISHLIST_MOVE_COLLISION:
+    'La liste de souhaits de destination contient déjà un article avec cet identifiant.',
+  WISHLIST_MOVE_DESTINATION_INVALID:
+    'Liste de souhaits de destination invalide.',
+  WISHLIST_MOVE_TO_LIST: 'Déplacer vers la liste',
+  WISHLIST_MOVE_TO_LIST_GUARD:
+    "Vous n'êtes pas autorisé à déplacer cet article vers une autre liste de souhaits.",
+  WISHLIST_MOVE_TO_LIST_SUCCESS: (name) => `Élément déplacé vers ${name}.`,
+  WISHLIST_NAME_REQUIRED: 'Le nom de la liste de souhaits est requis.',
+  WISHLIST_NAME_TOO_LONG:
+    'Le nom de la liste de souhaits doit comporter 256 caractères maximum.',
+  WISHLIST_PAGE_NAME: (ownerName, wishlistName) =>
+    `${ownerName} Liste de souhaits ${wishlistName}`,
+  WISHLIST_SAVE_SETTINGS: 'Enregistrer les paramètres',
+  WISHLIST_SELECT: 'Liste de souhaits',
+  WISHLIST_SETTINGS: 'Paramètres de la liste de souhaits',
+  WISHLIST_SETTINGS_SUCCESS: 'Paramètres de liste de souhaits enregistrés.',
+  WISHLIST_SUGGEST_GUARD:
+    "Vous n'êtes pas autorisé à ajouter des articles à cette liste de souhaits.",
+  WISHLIST_VISIBILITY: 'Visibilité',
+  WISHLIST_PUBLIC: 'Publique',
+  WISHLIST_PRIVATE: 'Privé',
+  WISHLIST_SUGGESTIONS_DISABLED: 'Les suggestions sont désactivées.',
+  WISHLIST_ARCHIVE: 'Archive',
+  WISHLIST_RESTORE: 'Restaurer',
+  WISHLIST_ARCHIVED_ITEMS: 'Éléments archivés',
+  WISHLIST_ARCHIVE_SUCCESS: 'Élément archivé avec succès.',
+  WISHLIST_RESTORE_SUCCESS: 'Objet restauré avec succès.',
+  WISHLIST_ARCHIVE_GUARD: "Vous n'êtes pas autorisé à archiver cet élément",
+  WISHLIST_RESTORE_GUARD: "Vous n'êtes pas autorisé à restaurer cet élément",
+  WISHLIST_DELETE_CONFIRM: 'Êtes-vous sûr de vouloir supprimer cet élément ?',
+  WISHLIST_ITEM_OPTIONS: 'Possibilités',
 } as const
