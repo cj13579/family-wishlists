@@ -1,14 +1,17 @@
 # Private Wishlist Allowed Users
 
 ## Goal
+
 Allow users to manage a list of explicitly allowed users for a wishlist using a tag-style user picker interface.
 
 The experience should feel lightweight, fast, and searchable, similar to modern tag or recipient selectors.
 
 ## Context
+
 Some wishlists may be private or restricted to a limited audience. Users need an intuitive way to grant access to specific users without manually entering usernames.
 
 The UI pattern should follow the below design inspiration:
+
 - Selected users displayed as removable tags/chips
 - Search input for finding users
 - Dropdown/search results excluding already-selected users and current user
@@ -27,6 +30,7 @@ The UI pattern should follow the below design inspiration:
 - Closing without saving discards changes
 
 ## Constraints
+
 - Bulma styling only
 - No client-side framework
 - Existing server-side rendering patterns preferred
@@ -43,19 +47,18 @@ Example:
 
 ```json
 {
-  "allowedUsers": [
-    "sam",
-    "jane"
-  ]
+  "allowedUsers": ["sam", "jane"]
 }
 ```
 
 Rules:
+
 - Store usernames/user IDs only
 - No duplicates
 - Wishlist owner must never be included
 
 ## UX Expectations
+
 From the wishlist settings/privacy area, users can click the “Allowed Users” text field. This opens a modal.
 
 Changes inside the modal should remain client-side/in-memory until the Save button is pressed.
@@ -66,6 +69,7 @@ Client-side restrictions alone are insufficient.
 ## Keyboard Interaction
 
 Required support:
+
 - Arrow keys navigate results
 - Enter selects highlighted result
 - Escape closes dropdown
@@ -73,54 +77,62 @@ Required support:
 
 ## Modal Layout
 
-###  Header
+### Header
+
 Title:
 `Allowed Users`
 
 Close button in upper-right corner.
 
 ### Selected Users Area
+
 At the top of the modal, display currently selected users as removable tags/chips.
 
 Each tag should contain:
+
 - Display name or username
 - Remove icon/button
 
 Example:
+
 - `sam`
 - `jane`
 - `family-group`
 
 Removing a tag immediately removes it from the in-memory selection state.
 
-
 ### Search Input
+
 Below the selected tags is a search input.
 
 Placeholder:
 `Search users...`
 
 Behavior:
+
 - Typing triggers live search after a short debounce (~250ms)
 - Search should begin after:
   - 2+ characters
 - Empty input hides results dropdown
 
-
 ### Search Results
+
 Results appear in a dropdown below the search field.
 
 Each result should display:
+
 - Username
 - Optional display name/avatar later
 
 Results must:
+
 - Exclude the currently logged-in user
 - Exclude users already selected
 - Exclude duplicate entries
 - Be ordered by best match
 
 Clicking a result:
+
 - Adds the user to selected tags
 - Clears the search input
 - Hides results dropdown
@@ -130,8 +142,8 @@ If no users match the search query, display a "No users found" state.
 
 Search results should be limited to a reasonable maximum (e.g. 20 results).
 
-
 ### Save Button
+
 Primary action button:
 `Save`
 
@@ -144,29 +156,34 @@ Saving replaces the wishlist's existing `allowedUsers` array with the current mo
 ## Search Behavior
 
 ### API Endpoint
+
 Create a search endpoint:
 
 `GET /api/users/search?q=<query>`
 
 ### Query Parameters
-| Parameter | Description |
-|---|---|
-| q | Search term |
 
+| Parameter | Description |
+| --------- | ----------- |
+| q         | Search term |
 
 ### Search Rules
 
 #### Must Exclude
+
 - Current authenticated user
 - Users already selected in the modal
 - Disabled/banned users (if applicable)
 
 #### Matching
+
 Search should support:
+
 - Partial username matching
 - Case-insensitive matching
 
 Optional later:
+
 - Display name matching
 - Email matching (admin only)
 

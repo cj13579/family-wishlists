@@ -179,10 +179,12 @@ export class Wishlist {
 
     const hiddenSuggestion =
       item.addedBy !== this.doc.ownerUserId && item.pledgedBy === undefined
-    const canGloballyEdit =
-      actor.admin && _CC.config.adminCanEditAllWishlists
+    const canGloballyEdit = actor.admin && _CC.config.adminCanEditAllWishlists
 
-    if ((actor._id === this.doc.ownerUserId || canGloballyEdit) && !hiddenSuggestion) {
+    if (
+      (actor._id === this.doc.ownerUserId || canGloballyEdit) &&
+      !hiddenSuggestion
+    ) {
       return true
     }
 
@@ -226,7 +228,11 @@ export class Wishlist {
       throw new Error(_CC.lang('WISHLIST_MOVE_TO_LIST_GUARD'))
     }
 
-    if (destinationDoc.items.some((destinationItem) => destinationItem.id === item.id)) {
+    if (
+      destinationDoc.items.some(
+        (destinationItem) => destinationItem.id === item.id,
+      )
+    ) {
       throw new Error(_CC.lang('WISHLIST_MOVE_COLLISION'))
     }
 

@@ -37,7 +37,10 @@ export default function ({ db, ensurePfp }) {
         pledgeOnly: false,
       })
       await ensurePfp(username)
-      await _CC.wishlistManager.create({ ownerUserId: username, name: 'Wishlist' })
+      await _CC.wishlistManager.create({
+        ownerUserId: username,
+        name: 'Wishlist',
+      })
     }
 
     res.redirect('/')
