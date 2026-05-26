@@ -12,6 +12,7 @@ on:
       - '.github/**'
       - '.vscode/*'
       - '.gitignore'
+      - 'AGENTS.md'
 
 jobs:
   version-app:
