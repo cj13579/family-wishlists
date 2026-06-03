@@ -54,6 +54,11 @@ On first visit, the app walks you through creating the initial admin account.
 
 For Docker Compose, reverse proxies, root paths, profile-picture storage, and the full environment reference, see [Installation and Configuration](./docs/install.md).
 
+## Migrating from Christmas Community
+Migrating from Christmas Community to Family Wishlists is simple. If you're running a docker image via docker compose, you need only to update the image. When you first start the application your existing data will be migrated.
+
+As with all things, backup your data first. Just to be on the safe side!
+
 ## Screenshots
 
 ### Dashboard And Lists
