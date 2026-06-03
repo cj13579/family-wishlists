@@ -37,7 +37,7 @@
     "lodash": "^4.17.20",
     "marked": "^18.0.4",
     "memdown": "^6.0.0",
-    "mkdirp": "^1.0.4",
+    "mkdirp": "^3.0.1",
     "moment": "^2.29.1",
     "nanoid": "^5.1.11",
     "node-fetch": "^3.3.2",
